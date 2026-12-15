@@ -1,0 +1,7 @@
+let
+    Origen = Odbc.DataSource("dsn=SimbaAthena_PRD_OperacionesCiclo", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Origen{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-cicloefectivo_Schema" = AwsDataCatalog_Database{[Name="auna-dl-cicloefectivo",Kind="Schema"]}[Data],
+    data_encuentros_devo_Table = #"auna-dl-cicloefectivo_Schema"{[Name="data_encuentros_devo",Kind="Table"]}[Data]
+in
+    data_encuentros_devo_Table

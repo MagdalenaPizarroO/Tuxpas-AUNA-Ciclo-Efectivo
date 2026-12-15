@@ -1,0 +1,39 @@
+let
+
+    Origen = GoogleSheets.Contents(
+        "https://docs.google.com/spreadsheets/d/1Buqx8PwNfZfeLg-3jQBXFeEsbDieGLWdWPBZdy0NMVQ/edit?gid=230366514#gid=230366514"
+    ),
+
+    #"Navegación 1" =
+        Origen{[name = "FISICO GENERAL", ItemKind = "Table"]}[Data],
+
+    #"Encabezados promovidos" =
+        Table.PromoteHeaders(
+            #"Navegación 1",
+            [PromoteAllScalars=true]
+        ),
+
+    #"Importe corregido" =
+        Table.TransformColumns(
+            #"Encabezados promovidos",
+            {
+                {
+                    "Importe (con IGV)",
+                    each
+                        if _ = null then
+                            null
+                        else if Value.Is(_, type date) then
+                            Date.Year(_) + (Date.Month(_) / 100)
+                        else if Value.Is(_, type datetime) then
+                            Date.Year(_) + (Date.Month(_) / 100)
+                        else
+                            try Number.From(_) otherwise null,
+                    type number
+                }
+            }
+        ),
+    #"Tipo cambiado" = Table.TransformColumnTypes(#"Importe corregido",{{"Fecha de Carta de la IAFAS / Fecha de Recepcion del Expediente ", type date}}),
+    #"Filas filtradas" = Table.SelectRows(#"Tipo cambiado", each [Encuentro] <> null and [Encuentro] <> "")
+
+in
+    #"Filas filtradas"

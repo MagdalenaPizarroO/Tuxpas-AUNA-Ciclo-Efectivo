@@ -1,0 +1,18 @@
+_prisma_migrations
+bedrock_percentage
+case_history -- ok
+case_record -- ok
+gmail_emails
+insurance_blueprints
+insurance_companies
+invoice_cases -- ok
+invoice_drafts
+invoices -- ok
+lambda_errors
+reason_types
+return_letters -- ok
+sites
+temp_users
+workflow_rule_sets
+workflow_rules
+workflow_states -- ok

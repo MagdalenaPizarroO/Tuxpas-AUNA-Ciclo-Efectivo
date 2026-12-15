@@ -1,0 +1,3 @@
+pytest==8.4.2
+# Misma versión de Spark que Glue 6.0, para probar el job en local (requiere Java 17 o 21).
+pyspark==4.1.1

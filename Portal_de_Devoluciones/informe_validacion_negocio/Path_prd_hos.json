@@ -1,0 +1,132 @@
+{
+    "areas": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/areas/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/areas/"
+    },
+    "centers": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/centers/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/centers/"
+    },
+    "insurances": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/insurances/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/insurances/"
+    },
+    "medical_discharge_area_tasks": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_tasks/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_tasks/"
+    },
+    "medical_discharges": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharges/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharges/"
+    },
+    "migrations": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/migrations/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/migrations/"
+    },
+    "patients": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/patients/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/patients/"
+    },
+    "task_status": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_status/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_status/"
+    },
+    "tasks": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/tasks/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/tasks/"
+    },
+    "users": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/users/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/users/"
+    },
+    "files": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/files/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/files/"
+    },      
+    "comments": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/comments/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/comments/"
+    },     
+    "user_centers": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/user_centers/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/user_centers/"
+    }, 
+    "medical_discharges_area": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharges_area/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharges_area/"
+    },   
+    "history_tasks_status": {
+            "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/history_tasks_status/",
+            "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/history_tasks_status/"
+    },
+    "medical_discharge_area_user_assignment_history":
+    {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_user_assignment_history/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_user_assignment_history/"
+    },
+    "delay_reasons": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/delay_reasons/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/delay_reasons/"
+    },
+    "medical_discharge_area_task_delay_reasons": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_task_delay_reasons/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_task_delay_reasons/"
+    },
+    "medical_discharge_area_task_status_history": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_task_status_history/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_task_status_history/"
+    },
+    "medical_discharge_area_status_history": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_status_history/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_status_history/"
+    },
+    "user_profiles": {
+    "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/user_profiles/",
+    "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/user_profiles/"
+    },
+    "task_rules": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_rules/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_rules/"
+    },
+    "task_rule_conditions": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_rule_conditions/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_rule_conditions/"
+    },
+    "medical_discharge_area_closing_tasks": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_closing_tasks/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_area_closing_tasks/"
+    },
+    "medical_discharge_flexible_tasks": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_flexible_tasks/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_flexible_tasks/"
+    },
+    "dashboard_area_time_metrics_daily": {
+        "input":  "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/dashboard_area_time_metrics_daily/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/dashboard_area_time_metrics_daily/"
+    },
+    "medical_discharge_notification_areas": {
+        "input":  "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_notification_areas/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/medical_discharge_notification_areas/"
+    },
+    "processed_metrics_events": {
+        "input":  "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/processed_metrics_events/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/processed_metrics_events/"
+    },
+    "profiles": {
+        "input":  "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/profiles/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/profiles/"
+    },
+    "task_delay_reasons": {
+        "input":  "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_delay_reasons/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_delay_reasons/"
+    },
+    "task_logs": {
+        "input":  "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_logs/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/task_logs/"
+    },
+    "type_logs": {
+        "input":  "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/type_logs/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-hospitalario/type_logs/"
+    }
+    
+}

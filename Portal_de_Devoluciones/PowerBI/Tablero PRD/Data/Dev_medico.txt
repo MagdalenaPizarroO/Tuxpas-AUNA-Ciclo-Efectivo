@@ -1,0 +1,75 @@
+Encuentros Recuperados = 
+SUMX(
+    VALUES('3_Envio_AMedica'[Key_Encuentro]),
+
+    VAR EncuentroActual =
+        '3_Envio_AMedica'[Key_Encuentro]
+
+    VAR PrimeraFechaNoConforme =
+        CALCULATE(
+            MIN('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]),
+            FILTER(
+                ALL('3_Envio_AMedica'),
+                '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+                    && '3_Envio_AMedica'[VALIDACIÓN DEL ARCHIVO] = "NO CONFORME"
+            )
+        )
+
+    VAR PrimeraFechaConforme =
+        CALCULATE(
+            MIN('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]),
+            FILTER(
+                ALL('3_Envio_AMedica'),
+                '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+                    && '3_Envio_AMedica'[VALIDACIÓN DEL ARCHIVO] = "CONFORME"
+            )
+        )
+
+    RETURN
+        IF(
+            NOT ISBLANK(PrimeraFechaNoConforme)
+                && NOT ISBLANK(PrimeraFechaConforme)
+                && PrimeraFechaNoConforme < PrimeraFechaConforme,
+            1,
+            0
+        )
+)
+
+Encuentros Unicos No Conformes = 
+SUMX(
+    VALUES('3_Envio_AMedica'[Key_Encuentro]),
+
+    VAR EncuentroActual =
+        '3_Envio_AMedica'[Key_Encuentro]
+
+    VAR CantidadRegistros =
+        CALCULATE(
+            COUNTROWS('3_Envio_AMedica'),
+            FILTER(
+                ALL('3_Envio_AMedica'),
+                '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+            )
+        )
+
+    VAR CantidadNoConforme =
+        CALCULATE(
+            COUNTROWS('3_Envio_AMedica'),
+            FILTER(
+                ALL('3_Envio_AMedica'),
+                '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+                    && '3_Envio_AMedica'[VALIDACIÓN DEL ARCHIVO] = "NO CONFORME"
+            )
+        )
+
+    RETURN
+        IF(
+            CantidadRegistros = 1
+                && CantidadNoConforme = 1,
+            1,
+            0
+        )
+)
+
+Encuentros_Q = COUNT('3_Envio_AMedica'[Encuentro])
+
+Importe_devo = SUM('3_Envio_AMedica'[IMPORTE (CON IGV)])

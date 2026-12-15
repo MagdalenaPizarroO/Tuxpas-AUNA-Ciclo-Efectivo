@@ -1,0 +1,7 @@
+{
+    "pe-ewar-validation-benefit-diagnosis-prd": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-alertas/pe-ewar-validation-benefit-diagnosis/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-alertas/pe-ewar-validation-benefit-diagnosis/"
+    }
+}
+

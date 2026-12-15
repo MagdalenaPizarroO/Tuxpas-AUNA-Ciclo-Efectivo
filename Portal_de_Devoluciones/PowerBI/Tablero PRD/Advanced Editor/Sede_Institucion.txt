@@ -1,0 +1,5 @@
+let
+  Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("RYxBCsIwEEWvErL2ElqhK1GsuAldDMmoI9MMTJpAD+UpvJghWbh7j/95ztlz9OIxrqh23jl7IoUHi2JqegdmTLlvB2SGQmmFpvscwQz8/UTyFV7kGTZp0xH5CaHzhFpowUBeenOAhaKYKwI3H6eLuWl+E7P8w2MGDVS7VKj+5h8=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Sede_Institucion = _t]),
+    #"Tipo cambiado" = Table.TransformColumnTypes(Origen,{{"Sede_Institucion", type text}})
+in
+  #"Tipo cambiado"

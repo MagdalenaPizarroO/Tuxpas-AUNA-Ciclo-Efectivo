@@ -1,0 +1,38 @@
+Tabla_encuentros = 
+UNION(
+
+    /* ============================
+       DEVOLUCIONES DIGITALES
+       ============================ */
+
+    SELECTCOLUMNS(
+        '2_Devo_Digitales',
+
+        "KEY_ENCUENTRO",
+            '2_Devo_Digitales'[Key_Encuentro],
+
+        "ENCUENTROS",
+            '2_Devo_Digitales'[Encuentro],
+
+        "Nro_Factura",
+            '2_Devo_Digitales'[Factura]
+    ),
+
+    /* ============================
+       DEVOLUCIONES FÍSICAS
+       ============================ */
+
+    SELECTCOLUMNS(
+        '1_Devo_Fisicas',
+
+        "KEY_ENCUENTRO",
+            '1_Devo_Fisicas'[Key_Encuentro],
+
+        "ENCUENTROS",
+            '1_Devo_Fisicas'[Encuentro],
+
+        "Nro_factura",
+            '1_Devo_Fisicas'[Factura]
+
+    )
+)

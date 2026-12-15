@@ -1,0 +1,5 @@
+Encuentros_CI = COUNT('5_CI_Devoluciones'[Key_Encuentro])
+Encuentros_DM = COUNT('3_Envio_AMedica'[Key_Encuentro])
+Importe_CI = SUM('5_CI_Devoluciones'[Monto Total])
+Importe_DM = SUM('3_Envio_AMedica'[IMPORTE (CON IGV)])
+Ticket_prom_DM = DIVIDE([Importe_DM],[Encuentros_DM])

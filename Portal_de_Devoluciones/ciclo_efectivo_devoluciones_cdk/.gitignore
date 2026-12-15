@@ -1,0 +1,16 @@
+*.swp
+__pycache__
+.pytest_cache
+.venv
+*.egg-info
+# CDK asset staging directory
+.cdk.staging
+cdk.out
+# Configuración local por ambiente (puede tener cuentas y correos). Solo se versiona el ejemplo.
+.env
+.env.*
+!.env.example
+# Datos locales de prueba
+spark-warehouse/
+metastore_db/
+derby.log

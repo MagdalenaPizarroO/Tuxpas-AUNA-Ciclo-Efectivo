@@ -1,0 +1,105 @@
+let
+    Origen = Csv.Document(File.Contents("G:\Ciclo de Efectivo\4. Friedman A\7. Devoluciones\BASE_GENERAL.csv"),[Delimiter=",", Columns=55, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+
+    #"Encabezados promovidos" = Table.PromoteHeaders(
+        Origen,
+        [PromoteAllScalars = true]
+    ),
+
+    // Primero dejamos las columnas como texto
+    #"Tipos texto" = Table.TransformColumnTypes(
+        #"Encabezados promovidos",
+        {
+            {"TIPO ATENCIÓN", type text},
+            {"TIPO FACTURA", type text},
+            {"SEDE", type text},
+            {"COMPAÑIA", type text},
+            {"GARANTE HOMOLOGADO", type text},
+            {"ESTADO PARCIAL", type text},
+            {"N° FACTURA", type text},
+            {"FECHA DE ATENCIÓN", type text},
+            {"DATOS PACIENTE", type text},
+            {"ENCUENTRO", type text},
+            {"IMPORTE (CON IGV)", type text},
+            {"VALIDACIÓN MONTO", type text},
+            {"CONTINGENTE", type text},
+            {"FECHA ENVÍO AUDITORIA", type text},
+            {"MES ENVÍO", type text},
+            {"ESTADO FINAL", type text},
+            {"RESPUESTA EN ZENTRA", type text},
+            {"FECHA DE RPTA DE AUDITORIA", type text},
+            {"OBSERVACION", type text},
+            {"CONCATENADO", type text},
+            {"VALIDACIÓN DEL ARCHIVO", type text},
+            {"TIPO DE ENCUENTRO", type text},
+            {"TIPO DE ATENCIÓN", type text},
+            {"TIENE CODIGOS MULTIPLES", type text},
+            {"MEDICO AUDITOR", type text},
+            {"FECHA DE RECEPCIÓN DE EXPENDIENTES", type text},
+            {"FECHA DE ENVIO  MEDICO AUNA ", type text},
+            {"MEDICO REDIRIGIDO", type text},
+            {"FECHA DE REDIRECCIÓN", type text},
+            {"TIPO DE ENCUENTRO_1", type text},
+            {"HC PACIENTE", type text},
+            {"FECHA RESOLUCIÓN", type text},
+            {"MES", type text},
+            {"ESTADO RESPUESTA", type text},
+            {"DÍAS DE RESOLUCIÓN", type text},
+            {"RANGO DÍAS", type text},
+            {"Rango Monto", type text},
+            {"A", type text},
+            {"B", type text},
+            {"C", type text},
+            {"D", type text},
+            {"E", type text},
+            {"F", type text},
+            {"G", type text},
+            {"H", type text},
+            {"I", type text},
+            {"J", type text},
+            {"K", type text},
+            {"L", type text},
+            {"M", type text},
+            {"N", type text},
+            {"O", type text},
+            {"PACIFICO RM", type text},
+            {"COMETARIO", type text},
+            {"validar data", type text}
+        }
+    ),
+
+    // IMPORTE: coma = miles / punto = decimal
+    #"Importe convertido" = Table.TransformColumnTypes(
+        #"Tipos texto",
+        {
+            {"IMPORTE (CON IGV)", type number}
+        },
+        "en-US"
+    ),
+
+    // FECHAS: día/mes/año
+    #"Fechas convertidas" = Table.TransformColumnTypes(
+        #"Importe convertido",
+        {
+            {"FECHA DE ATENCIÓN", type date},
+            {"FECHA ENVÍO AUDITORIA", type date},
+            {"FECHA DE RECEPCIÓN DE EXPENDIENTES", type date},
+            {"FECHA DE ENVIO  MEDICO AUNA ", type date},
+            {"FECHA DE REDIRECCIÓN", type date},
+            {"FECHA RESOLUCIÓN", type date}
+        },
+        "es-PE"
+    ),
+
+    // Números enteros
+    #"Números convertidos" = Table.TransformColumnTypes(
+        #"Fechas convertidas",
+        {
+            {"HC PACIENTE", Int64.Type},
+            {"DÍAS DE RESOLUCIÓN", Int64.Type}
+        }
+    ),
+  #"Filas filtradas" = Table.SelectRows(#"Números convertidos", each ([TIPO ATENCIÓN] <> ""))
+
+in
+    #"Filas filtradas"

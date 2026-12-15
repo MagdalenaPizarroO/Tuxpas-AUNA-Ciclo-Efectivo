@@ -1,0 +1,73 @@
+let
+    Origen = Excel.Workbook(
+        File.Contents("G:\Ciclo de Efectivo\4. Friedman A\7. Devoluciones\1_Dev_Digitales_Aunados.xlsx"),
+        null,
+        true
+    ),
+
+    #"Navegación 1" = Origen{[Item="Dev_Digitales", Kind="Sheet"]}[Data],
+
+    #"Encabezados promovidos" = Table.PromoteHeaders(
+        #"Navegación 1",
+        [PromoteAllScalars=true]
+    ),
+
+    #"Tipo cambiado" = Table.TransformColumnTypes(
+        #"Encabezados promovidos",
+        {
+            {"Aseguradora", type text},
+            {"Tipo Devolución", type text},
+            {"Detalle de observación", type text},
+            {"Fecha de Recepción de factura", type date},
+            {"Fecha de Carta de la IAFAS", type date},
+            {"Fecha de Carga", type date},
+            {"Usuario", type text},
+            {"Persona asignada", type text},
+            {"Encuentro", type text},
+            {"Sede", type text},
+            {"Sociedad", type text},
+            {"Tipo de Atención", type text},
+            {"Fecha de Atención", type date},
+            {"Datos Paciente", type text},
+            {"Empresa", type text},
+            {"Factura", type text},
+            {"Fecha Fact.", type date},
+            {"Observacion", type text},
+            {"Estado SAP Actual", type text},
+            {"Fecha Estado", type date},
+            {"Control Fecha", type text},
+            {"Moneda", type text},
+            {"Importe (con IGV)", type number},
+            {"Fecha NC", type date},
+            {"N° Nota de Crédito", type text},
+            {"Importe de NC", type number}
+        },
+        "es"
+    ),
+
+    #"Sin tildes" = Table.TransformColumns(
+        #"Tipo cambiado",
+        {
+            {
+                "Tipo Devolución",
+                each if _ = null then null else
+                    Text.Replace(
+                        Text.Replace(
+                            Text.Replace(
+                                Text.Replace(
+                                    Text.Replace(_, "á", "a"),
+                                    "é", "e"
+                                ),
+                                "í", "i"
+                            ),
+                            "ó", "o"
+                        ),
+                        "ú", "u"
+                    ),
+                type text
+            }
+        }
+    )
+
+in
+    #"Sin tildes"

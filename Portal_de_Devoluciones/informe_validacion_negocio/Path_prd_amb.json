@@ -1,0 +1,122 @@
+{
+    "my_assign_billing": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/my_assign_billing/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/my_assign_billing/"
+    },
+    "reason_master": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/reason_master/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/reason_master/"
+    },
+    "return_visit_occurrence": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/return_visit_occurrence/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/return_visit_occurrence/"
+    },
+    "return_visit_occurrence_reason_master_toyota": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/return_visit_occurrence_reason_master_toyota/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/return_visit_occurrence_reason_master_toyota/"
+    },
+    "status_master": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/status_master/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/status_master/"
+    },
+    "user_profiles": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/user_profiles/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/user_profiles/"
+    },
+    "visit_occurrence_total_billing_amount": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/visit_occurrence_total_billing_amount/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/visit_occurrence_total_billing_amount/"
+    },
+    "visit_occurrence_documents_completed": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/visit_occurrence_documents_completed/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/visit_occurrence_documents_completed/"
+    },
+    "visit_occurrence_pending_billing": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/visit_occurrence_pending_billing/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/visit_occurrence_pending_billing/"
+    },
+    "visit_occurrence_status_history": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/visit_occurrence_status_history/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/visit_occurrence_status_history/"
+    },
+    "kipu_basic_service_master": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_basic_service_master/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_basic_service_master/"
+    },
+    "kipu_cab_visit_occurrence": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_cab_visit_occurrence/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_cab_visit_occurrence/"
+    },
+    "kipu_cab_visit_occurrence_sustenance": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_cab_visit_occurrence_sustenance/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_cab_visit_occurrence_sustenance/"
+    },
+    "kipu_care_sites": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_care_sites/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_care_sites/"
+    },
+    "kipu_detail_visit_occurrence": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_detail_visit_occurrence/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_detail_visit_occurrence/"
+    },
+    "kipu_encounters_sub_status": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_encounters_sub_status/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_encounters_sub_status/"
+    },
+    "kipu_mechanisms": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_mechanisms/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_mechanisms/"
+    },
+    "kipu_my_assign_billing": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_my_assign_billing/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_my_assign_billing/"
+    },
+    "kipu_phases": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_phases/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_phases/"
+    },
+    "kipu_priority_grade": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_priority_grade/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_priority_grade/"
+    },
+    "kipu_reason_master": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_reason_master/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_reason_master/"
+    },
+    "kipu_return_visit_occurrence": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_return_visit_occurrence/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_return_visit_occurrence/"
+    },
+    "kipu_return_visit_occurrence_reasons": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_return_visit_occurrence_reasons/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_return_visit_occurrence_reasons/"
+    },
+    "kipu_status_master": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_status_master/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_status_master/"
+    },
+    "kipu_user_profiles": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_user_profiles/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_user_profiles/"
+    },
+    "kipu_visit_occurrence_admin_documents_type": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_admin_documents_type/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_admin_documents_type/"
+    },
+    "kipu_visit_occurrence_comments": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_comments/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_comments/"
+    },
+    "kipu_visit_occurrence_pending_documents": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_pending_documents/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_pending_documents/"
+    },
+    "kipu_visit_occurrence_status_history": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_status_history/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_status_history/"
+    },
+    "kipu_visit_occurrence_status_toyota": {
+        "input": "s3://auna-dlaprd-raw-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_status_toyota/",
+        "output": "s3://auna-dlaprd-stage-s3/structured-data/OLTP/sol-toyota/pry-ambulatorio/kipu_visit_occurrence_status_toyota/"
+    }
+}

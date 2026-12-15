@@ -1,0 +1,3386 @@
+TABLES ['1_Devo_Fisicas', '2_Devo_Digitales', '3_Envio_AMedica', '4_BD_FISICO_DIGITAL', '5_CI_Devoluciones', 'Aseguradora', 'DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02', 'Dev_medico', 'Diccionario_Motivos', 'Estatus_Devo', 'Fecha_Cosecha', 'Fecha_Devolucion', 'LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745', 'LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2', 'LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18', 'LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50', 'LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf', 'LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1', 'LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5', 'LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b', 'LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c', 'LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b', 'LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f', 'LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1', 'LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007', 'LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430', 'LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d', 'LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e', 'LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819', 'LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43', 'LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf', 'LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c', 'LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0', 'LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8', 'LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58', 'LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b', 'LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd', 'LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0', 'LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1', 'LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177', 'LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6', 'LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879', 'LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7', 'LocalDateTable_bb56a072-def3-4763-8165-3b072f657331', 'LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc', 'LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c', 'LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289', 'LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57', 'LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e', 'LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043', 'LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b', 'Med_CI', 'Sede_Institucion', 'Tabla_encuentros', 'Tipo_Devolucion', 'Tipo_Encuentro', 'Tipo_Registro', 'data_encuentros_ci', 'data_encuentros_devo']
+
+## RELATIONSHIPS
+       FromTableName   FromColumnName       ToTableName      ToColumnName  IsActive Cardinality CrossFilteringBehavior  FromKeyCount ToKeyCount  RelyOnReferentialIntegrity
+0     1_Devo_Fisicas  Tipo Devolucion   Tipo_Devolucion   Tipo_Devolucion         1         M:1                 Single             6       None                           0
+1   2_Devo_Digitales  Tipo Devolución   Tipo_Devolucion   Tipo_Devolucion         1         M:1                 Single             5       None                           0
+2   2_Devo_Digitales     Tipo_Dev_Reg     Tipo_Registro     Tipo_Registro         1         M:1                 Single             4       None                           0
+3     1_Devo_Fisicas     Tipo_Dev_Reg     Tipo_Registro     Tipo_Registro         1         M:1                 Single             4       None                           0
+4   2_Devo_Digitales         Sociedad  Sede_Institucion  Sede_Institucion         1         M:1                 Single            10       None                           0
+5     1_Devo_Fisicas             Sede  Sede_Institucion  Sede_Institucion         1         M:1                 Single            13       None                           0
+6   2_Devo_Digitales          Estatus      Estatus_Devo           Estatus         1         M:1                 Single             5       None                           0
+7     1_Devo_Fisicas          Estatus      Estatus_Devo           Estatus         1         M:1                 Single             5       None                           0
+8   2_Devo_Digitales          Garante       Aseguradora           Garante         1         M:1                 Single             8       None                           0
+9     1_Devo_Fisicas          Garante       Aseguradora           Garante         1         M:1                 Single             7       None                           0
+10    1_Devo_Fisicas    Tipo_episodio    Tipo_Encuentro     Tipo_episodio         1         M:1                 Single             6       None                           0
+11  2_Devo_Digitales    Tipo_episodio    Tipo_Encuentro     Tipo_episodio         1         M:1                 Single             6       None                           0
+
+## MEASURES
+--- [Dev_medico] Encuentros_Q (folder=nan)
+COUNT('3_Envio_AMedica'[Encuentro])
+
+--- [Dev_medico] Importe_devo (folder=nan)
+SUM('3_Envio_AMedica'[IMPORTE (CON IGV)])
+
+--- [Med_CI] Importe_CI (folder=nan)
+SUM('5_CI_Devoluciones'[Monto Total])
+
+--- [Med_CI] Encuentros_CI (folder=nan)
+COUNT('5_CI_Devoluciones'[Key_Encuentro])
+
+--- [Med_CI] Importe_DM (folder=nan)
+SUM('3_Envio_AMedica'[IMPORTE (CON IGV)])
+
+--- [Med_CI] Encuentros_DM (folder=nan)
+COUNT('3_Envio_AMedica'[Key_Encuentro])
+
+--- [Med_CI] Ticket_prom_DM (folder=nan)
+DIVIDE([Importe_DM],[Encuentros_DM])
+
+--- [Dev_medico] Encuentros Unicos No Conformes (folder=nan)
+
+SUMX(
+    VALUES('3_Envio_AMedica'[Key_Encuentro]),
+
+    VAR EncuentroActual =
+        '3_Envio_AMedica'[Key_Encuentro]
+
+    VAR CantidadRegistros =
+        CALCULATE(
+            COUNTROWS('3_Envio_AMedica'),
+            FILTER(
+                ALL('3_Envio_AMedica'),
+                '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+            )
+        )
+
+    VAR CantidadNoConforme =
+        CALCULATE(
+            COUNTROWS('3_Envio_AMedica'),
+            FILTER(
+                ALL('3_Envio_AMedica'),
+                '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+                    && '3_Envio_AMedica'[VALIDACIÓN DEL ARCHIVO] = "NO CONFORME"
+            )
+        )
+
+    RETURN
+        IF(
+            CantidadRegistros = 1
+                && CantidadNoConforme = 1,
+            1,
+            0
+        )
+)
+
+--- [Dev_medico] Encuentros Recuperados (folder=nan)
+
+SUMX(
+    VALUES('3_Envio_AMedica'[Key_Encuentro]),
+
+    VAR EncuentroActual =
+        '3_Envio_AMedica'[Key_Encuentro]
+
+    VAR PrimeraFechaNoConforme =
+        CALCULATE(
+            MIN('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]),
+            FILTER(
+                ALL('3_Envio_AMedica'),
+                '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+                    && '3_Envio_AMedica'[VALIDACIÓN DEL ARCHIVO] = "NO CONFORME"
+            )
+        )
+
+    VAR PrimeraFechaConforme =
+        CALCULATE(
+            MIN('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]),
+            FILTER(
+                ALL('3_Envio_AMedica'),
+                '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+                    && '3_Envio_AMedica'[VALIDACIÓN DEL ARCHIVO] = "CONFORME"
+            )
+        )
+
+    RETURN
+        IF(
+            NOT ISBLANK(PrimeraFechaNoConforme)
+                && NOT ISBLANK(PrimeraFechaConforme)
+                && PrimeraFechaNoConforme < PrimeraFechaConforme,
+            1,
+            0
+        )
+)
+
+
+## CALC COLUMNS
+--- [DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02].Año
+YEAR([Date])
+
+--- [DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02].NroMes
+MONTH([Date])
+
+--- [DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02].Mes
+FORMAT([Date], "MMMM")
+
+--- [DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02].Día
+DAY([Date])
+
+--- [3_Envio_AMedica].Fecha_HOY
+TODAY()
+
+--- [LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57].Año
+YEAR([Date])
+
+--- [LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57].Día
+DAY([Date])
+
+--- [3_Envio_AMedica].Rango_30_fDev
+
+VAR Dias =
+    DATEDIFF(
+        [FECHA DE ATENCIÓN],
+        [Fecha_hoy],
+        DAY
+    )
+RETURN
+    IF(
+        Dias < 30,
+        "[< 30]",
+        "[> 30]"
+    )
+
+--- [3_Envio_AMedica].Rango_Importe
+
+SWITCH(
+    TRUE(),
+    ISBLANK('3_Envio_AMedica'[IMPORTE (CON IGV)]), BLANK(),
+    '3_Envio_AMedica'[IMPORTE (CON IGV)] <= 500,      "2. [0 - 500]",
+    '3_Envio_AMedica'[IMPORTE (CON IGV)] <= 2500,     "3. [501 - 2,500]",
+   '3_Envio_AMedica'[IMPORTE (CON IGV)] <= 10000,     "3. [2501 - 10,000]",
+    "4. [ + 10001]"
+) 
+
+--- [3_Envio_AMedica].Tiempo_respuesta_aud_medica
+
+VAR FechaEnvio = '3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]
+VAR FechaResolucion = '3_Envio_AMedica'[FECHA RESOLUCIÓN]
+RETURN
+IF(
+    ISBLANK(FechaEnvio) || ISBLANK(FechaResolucion),
+    BLANK(),
+    DATEDIFF(FechaEnvio, FechaResolucion, DAY)
+)
+
+---- Se busca revisar el historial de los días de resolución de expedientes por parte de Auditoría Médica, tanto en monto como en cantidad de expedientes (Q). Esto permitirá evaluar la capacidad de gestión del área de Auditoría Médica y estimar cuántos expedientes podría gestionar el área de Devoluciones, en función de los tiempos de resolución y el volumen de expedientes atendidos.
+
+--- [LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819].Año
+YEAR([Date])
+
+--- [LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819].Día
+DAY([Date])
+
+--- [LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf].Año
+YEAR([Date])
+
+--- [LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf].Día
+DAY([Date])
+
+--- [LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f].Año
+YEAR([Date])
+
+--- [LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f].Día
+DAY([Date])
+
+--- [LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e].Año
+YEAR([Date])
+
+--- [LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e].Día
+DAY([Date])
+
+--- [LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50].Año
+YEAR([Date])
+
+--- [LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50].Día
+DAY([Date])
+
+--- [LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b].Año
+YEAR([Date])
+
+--- [LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b].Día
+DAY([Date])
+
+--- [LocalDateTable_bb56a072-def3-4763-8165-3b072f657331].Año
+YEAR([Date])
+
+--- [LocalDateTable_bb56a072-def3-4763-8165-3b072f657331].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_bb56a072-def3-4763-8165-3b072f657331].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_bb56a072-def3-4763-8165-3b072f657331].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_bb56a072-def3-4763-8165-3b072f657331].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_bb56a072-def3-4763-8165-3b072f657331].Día
+DAY([Date])
+
+--- [LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c].Año
+YEAR([Date])
+
+--- [LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c].Día
+DAY([Date])
+
+--- [LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1].Año
+YEAR([Date])
+
+--- [LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1].Día
+DAY([Date])
+
+--- [LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043].Año
+YEAR([Date])
+
+--- [LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043].Día
+DAY([Date])
+
+--- [LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b].Año
+YEAR([Date])
+
+--- [LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b].Día
+DAY([Date])
+
+--- [LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7].Año
+YEAR([Date])
+
+--- [LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7].Día
+DAY([Date])
+
+--- [1_Devo_Fisicas].Fecha_Hoy
+TODAY()
+
+--- [LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177].Año
+YEAR([Date])
+
+--- [LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177].Día
+DAY([Date])
+
+--- [1_Devo_Fisicas].Tipo_Dev_Reg
+"Fisico" 
+
+--- [2_Devo_Digitales].Tipo_Dev_Reg
+"Digital"
+
+--- [1_Devo_Fisicas].Garante
+
+SWITCH(
+    TRUE(),
+    CONTAINSSTRING(LOWER('1_Devo_Fisicas'[Compañía]), "mapfre"), "Mapfre",
+    CONTAINSSTRING(LOWER('1_Devo_Fisicas'[Compañía]), "la positiva"), "La Positiva",
+    CONTAINSSTRING(LOWER('1_Devo_Fisicas'[Compañía]), "rimac"), "Rimac",
+    CONTAINSSTRING(LOWER('1_Devo_Fisicas'[Compañía]), "pacifico"), "Pacifico",
+    CONTAINSSTRING(LOWER('1_Devo_Fisicas'[Compañía]), "semefa"), "Semefa",
+    CONTAINSSTRING(LOWER('1_Devo_Fisicas'[Compañía]), "sanitas"), "Sanitas",
+    "Otros"
+)
+
+--- [2_Devo_Digitales].Garante
+
+SWITCH(
+    TRUE(),
+    CONTAINSSTRING(LOWER('2_Devo_Digitales'[Aseguradora]), "mapfre"), "Mapfre",
+    CONTAINSSTRING(LOWER('2_Devo_Digitales'[Aseguradora]), "la positiva"), "La Positiva",
+    CONTAINSSTRING(LOWER('2_Devo_Digitales'[Aseguradora]), "rimac"), "Rimac",
+    CONTAINSSTRING(LOWER('2_Devo_Digitales'[Aseguradora]), "pacífico"), "Pacifico",
+    CONTAINSSTRING(LOWER('2_Devo_Digitales'[Aseguradora]), "semefa"), "Semefa",
+    CONTAINSSTRING(LOWER('2_Devo_Digitales'[Aseguradora]), "sanitas"), "Sanitas",
+    "Otros"
+)
+
+--- [1_Devo_Fisicas].Key_Encuentro
+
+'1_Devo_Fisicas'[Factura] & "-" & '1_Devo_Fisicas'[Encuentro]
+
+--- [2_Devo_Digitales].Key_Encuentro
+
+'2_Devo_Digitales'[Factura] & "-" & '2_Devo_Digitales'[Encuentro]
+
+--- [2_Devo_Digitales].Estado_Cartera
+LOOKUPVALUE('5_CI_Devoluciones'[Estado_Actual_Responsable],'5_CI_Devoluciones'[Key_Encuentro],[Key_Encuentro])
+
+--- [1_Devo_Fisicas].Estado_Cartera
+LOOKUPVALUE('5_CI_Devoluciones'[Estado_Actual_Responsable],'5_CI_Devoluciones'[Key_Encuentro],[Key_Encuentro])
+
+--- [1_Devo_Fisicas].Estatus
+
+IF(
+    NOT ISBLANK('1_Devo_Fisicas'[Estado_Cartera]),
+    "Pendiente",
+    "Resuelto"
+)
+
+--- [2_Devo_Digitales].Estatus
+
+IF(
+    NOT ISBLANK('2_Devo_Digitales'[Estado_Cartera]),
+    "Pendiente",
+    "Resuelto"
+)
+
+--- [LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5].Año
+YEAR([Date])
+
+--- [LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5].Día
+DAY([Date])
+
+--- [LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc].Año
+YEAR([Date])
+
+--- [LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc].Día
+DAY([Date])
+
+--- [data_encuentros_devo].Fecha_Data
+
+COALESCE(
+    'Data_encuentros_devo'[fecha_alta],
+    'Data_encuentros_devo'[fecha_apertura]
+)
+
+--- [LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007].Año
+YEAR([Date])
+
+--- [LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007].Día
+DAY([Date])
+
+--- [1_Devo_Fisicas].Fecha_Data
+LOOKUPVALUE(data_encuentros_devo[Fecha_Data],data_encuentros_devo[encuentro],[Encuentro])
+
+--- [2_Devo_Digitales].Fecha_Data
+LOOKUPVALUE(data_encuentros_devo[Fecha_Data],data_encuentros_devo[encuentro],[Encuentro])
+
+--- [LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d].Año
+YEAR([Date])
+
+--- [LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d].Día
+DAY([Date])
+
+--- [LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1].Año
+YEAR([Date])
+
+--- [LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1].Día
+DAY([Date])
+
+--- [1_Devo_Fisicas].Tipo_episodio
+LOOKUPVALUE(data_encuentros_devo[tipo_episodio_desc],data_encuentros_devo[encuentro],[Encuentro])
+
+--- [2_Devo_Digitales].Tipo_episodio
+LOOKUPVALUE(data_encuentros_devo[tipo_episodio_desc],data_encuentros_devo[encuentro],[Encuentro])
+
+--- [2_Devo_Digitales].Dias_Trans
+
+DATEDIFF(
+    '2_Devo_Digitales'[Fecha_data],
+    TODAY(),
+    DAY
+)
+
+--- [2_Devo_Digitales].%Penalidad
+
+VAR Garante = '2_Devo_Digitales'[Garante]
+VAR Sede = '2_Devo_Digitales'[Sociedad]
+VAR Dias = '2_Devo_Digitales'[Dias_Trans]
+
+RETURN
+SWITCH(
+    TRUE(),
+
+    /* ====================== RIMAC ====================== */
+    Garante = "RIMAC" && Sede = "Vallesur",
+        SWITCH(
+            TRUE(),
+            Dias <= 90, 0,
+            Dias <= 120, 0.02,
+            Dias <= 150, 0.04,
+            Dias <= 180, 0.08,
+            0.10
+        ),
+
+    Garante = "RIMAC"
+        && Sede IN {"Delgado","Bellavista","Miraflores","Camino Real","Oncocenter"},
+        SWITCH(
+            TRUE(),
+            Dias <= 90, 0,
+            Dias <= 120, 0.10,
+            Dias <= 150, 0.20,
+            Dias <= 180, 0.30,
+            0.50
+        ),
+
+    Garante = "RIMAC"
+        && NOT (
+            Sede IN {
+                "Delgado",
+                "Bellavista",
+                "Miraflores",
+                "Camino Real",
+                "Oncocenter",
+                "Vallesur"
+            }
+        ),
+        0,
+
+    /* ====================== PACIFICO ====================== */ ----rev ok
+    Garante = "PACIFICO",
+        SWITCH(
+            TRUE(),
+            Dias <= 180, 0,
+            Dias <= 365, 0.30,
+            1
+        ),
+
+    /* ====================== MAPFRE ====================== */
+    Garante = "MAPFRE",
+        SWITCH(
+            TRUE(),
+            Dias <= 180, 0,
+            Dias <= 365, 0.30,
+            Dias <= 546, 0.50,
+            1
+        ),
+
+    /* ====================== SEMEFA ====================== */
+    Garante = "SEMEFA"
+        && Sede IN {"Delgado","Bellavista","Camino Real"},
+        SWITCH(
+            TRUE(),
+            Dias <= 180, 0,
+            Dias <= 365, 0.30,
+            1
+        ),
+
+    Garante = "SEMEFA",
+        0,
+
+    /* ====================== GARANTES SIN PENALIDAD ====================== */
+    Garante IN {
+        "LA POSITIVA",
+        "OTROS",
+        "SANITAS"
+    },
+        0,
+
+    BLANK()
+)
+
+--- [2_Devo_Digitales].Dias_Trans_Devo
+
+DATEDIFF(
+    '2_Devo_Digitales'[Fecha de Carta de la IAFAS],
+    TODAY(),
+    DAY
+)
+
+--- [2_Devo_Digitales].Rango_Dias_Devo
+
+VAR Dias = [Dias_Trans_Devo]
+RETURN
+SWITCH(
+    TRUE(),
+    ISBLANK(Dias), BLANK(),
+    Dias <= 5, "1. [0 - 5]",
+    Dias <= 12, "2. [6 - 12]",
+    Dias <= 19, "3. [3 - 19]",
+    Dias <= 30, "4. [20 - 30]",
+    Dias <= 45, "5. [31 - 45]",
+    Dias <= 60, "6. [46 - 60]",
+    Dias <= 90, "7. [61 - 90]",
+    "8. [Más de 90 ]"
+)
+
+--- [2_Devo_Digitales].A_MEDICA
+
+VAR EncuentroEncontrado =
+    LOOKUPVALUE(
+        '3_Envio_AMedica'[Key_Encuentro],
+        '3_Envio_AMedica'[Key_Encuentro],
+        [Key_Encuentro]
+    )
+RETURN
+    IF(
+        NOT ISBLANK(EncuentroEncontrado),
+        "DRIVE MEDICO",
+        "NO SE ENCUENTRA EN DRIVE"
+    )
+
+--- [2_Devo_Digitales].Estado_enc
+
+VAR EncuentroActual = '2_Devo_Digitales'[Key_Encuentro]
+
+VAR CantidadEncuentro =
+    CALCULATE(
+        COUNTROWS('2_Devo_Digitales'),
+        FILTER(
+            ALL('2_Devo_Digitales'),
+            '2_Devo_Digitales'[Key_Encuentro] = EncuentroActual
+        )
+    )
+
+VAR UltimaFechaIAFAS =
+    CALCULATE(
+        MAX('2_Devo_Digitales'[Fecha de Carta de la IAFAS]),
+        FILTER(
+            ALL('2_Devo_Digitales'),
+            '2_Devo_Digitales'[Key_Encuentro] = EncuentroActual
+        )
+    )
+
+RETURN
+    SWITCH(
+        TRUE(),
+        CantidadEncuentro = 1, "UNICO",
+        '2_Devo_Digitales'[Fecha de Carta de la IAFAS] = UltimaFechaIAFAS, "ULTIMA DEVOLUCION",
+        "DUPLICADO"
+    )
+
+--- [3_Envio_AMedica].Key_Encuentro
+
+'3_Envio_AMedica'[N° FACTURA] &
+"-" &
+'3_Envio_AMedica'[Encuentro]
+
+--- [1_Devo_Fisicas].Estado_SAP
+LOOKUPVALUE(data_encuentros_devo[estado_sap],data_encuentros_devo[key_factura_encuentro],[Key_Encuentro])
+
+--- [1_Devo_Fisicas].Estado_enc
+
+VAR EncuentroActual = '1_Devo_Fisicas'[Key_Encuentro]
+
+VAR CantidadEncuentro =
+    CALCULATE(
+        COUNTROWS('1_Devo_Fisicas'),
+        FILTER(
+            ALL('1_Devo_Fisicas'),
+            '1_Devo_Fisicas'[Key_Encuentro] = EncuentroActual
+        )
+    )
+
+VAR UltimaFechaIAFAS =
+    CALCULATE(
+        MAX('1_Devo_Fisicas'[Fecha de Carta de la IAFAS / Fecha de Recepcion del Expediente ]),
+        FILTER(
+            ALL('1_Devo_Fisicas'),
+            '1_Devo_Fisicas'[Key_Encuentro] = EncuentroActual
+        )
+    )
+
+RETURN
+    SWITCH(
+        TRUE(),
+        CantidadEncuentro = 1, "UNICO",
+        '1_Devo_Fisicas'[Fecha de Carta de la IAFAS / Fecha de Recepcion del Expediente ] = UltimaFechaIAFAS, "ULTIMA DEVOLUCION",
+        "DUPLICADO"
+    )
+
+--- [LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0].Año
+YEAR([Date])
+
+--- [LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0].Día
+DAY([Date])
+
+--- [3_Envio_AMedica].Fecha_Devo_IAFA
+
+VAR _Key = '3_Envio_AMedica'[Key_Encuentro]
+RETURN
+    CALCULATE(
+        MAX('4_BD_FISICO_DIGITAL'[Fecha_Devo_IAFA]),
+        FILTER(
+            ALL('4_BD_FISICO_DIGITAL'),
+            '4_BD_FISICO_DIGITAL'[KEY_ENCUENTRO] = _Key
+                &&
+            '4_BD_FISICO_DIGITAL'[Estado_Enc]
+                IN {"UNICO", "ULTIMA DEVOLUCION"}
+        )
+    )
+
+--- [4_BD_FISICO_DIGITAL].Estado_Cartera
+LOOKUPVALUE('5_CI_Devoluciones'[Estado_Actual_Cartera],'5_CI_Devoluciones'[Key_Encuentro],[Key_Encuentro])
+
+--- [LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd].Año
+YEAR([Date])
+
+--- [LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd].Día
+DAY([Date])
+
+--- [LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745].Año
+YEAR([Date])
+
+--- [LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745].Día
+DAY([Date])
+
+--- [LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6].Año
+YEAR([Date])
+
+--- [LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6].Día
+DAY([Date])
+
+--- [LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18].Año
+YEAR([Date])
+
+--- [LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18].Día
+DAY([Date])
+
+--- [LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43].Año
+YEAR([Date])
+
+--- [LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43].Día
+DAY([Date])
+
+--- [LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b].Año
+YEAR([Date])
+
+--- [LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b].Día
+DAY([Date])
+
+--- [LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf].Año
+YEAR([Date])
+
+--- [LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf].Día
+DAY([Date])
+
+--- [LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c].Año
+YEAR([Date])
+
+--- [LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c].Día
+DAY([Date])
+
+--- [LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1].Año
+YEAR([Date])
+
+--- [LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1].Día
+DAY([Date])
+
+--- [LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e].Año
+YEAR([Date])
+
+--- [LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e].Día
+DAY([Date])
+
+--- [LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8].Año
+YEAR([Date])
+
+--- [LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8].Día
+DAY([Date])
+
+--- [5_CI_Devoluciones].Rango_dias_trans_dev
+
+VAR Dias =
+    DATEDIFF(
+        '5_CI_Devoluciones'[FECHA_DEV_SAP_DRIVE],
+        TODAY(),
+        DAY
+    )
+RETURN
+    SWITCH(
+        TRUE(),
+        ISBLANK('5_CI_Devoluciones'[FECHA_DEV_SAP_DRIVE]), BLANK(),
+        Dias <= 30, "1. [1 - 30]",
+        Dias <= 60, "2. [31 - 60]",
+        Dias <= 90, "3. [61 - 90]",
+        Dias <= 120, "4. [91 - 120]",
+        Dias <= 180, "6. [121 - 180]",
+        "7. [Más de 181]"
+    )
+----- Se visualiza la información de acuerdo a la fehca de devolcuion registrada en SAP, debido a que hay posibilidades de negociacion con el garante (IAFA)
+
+--- [5_CI_Devoluciones].Key_Encuentro
+
+'5_CI_Devoluciones'[Referencia] & "-" & '5_CI_Devoluciones'[Encuentro]
+
+--- [5_CI_Devoluciones].Tipo_Devolucion
+
+VAR _Key =
+    TRIM('5_CI_Devoluciones'[Key_Encuentro] & "")
+
+VAR _Registros =
+    FILTER(
+        ALL('4_BD_FISICO_DIGITAL'),
+        TRIM('4_BD_FISICO_DIGITAL'[KEY_ENCUENTRO] & "") = _Key
+            && '4_BD_FISICO_DIGITAL'[Estado_Enc]
+                IN {"UNICO", "ULTIMA DEVOLUCION"}
+    )
+
+VAR _CantidadRegistros =
+    COUNTROWS(_Registros)
+
+VAR _RegistrosConTipo =
+    FILTER(
+        _Registros,
+        NOT ISBLANK('4_BD_FISICO_DIGITAL'[Tipo_Devolucion])
+            && TRIM('4_BD_FISICO_DIGITAL'[Tipo_Devolucion] & "") <> ""
+    )
+
+VAR _RegistrosDigitales =
+    FILTER(
+        _RegistrosConTipo,
+        TRIM('4_BD_FISICO_DIGITAL'[Tipo_Devolucion] & "") = "Digital"
+    )
+
+VAR _TipoDevolucionDigital =
+    CALCULATE(
+        SELECTEDVALUE('4_BD_FISICO_DIGITAL'[Tipo_Devolucion]),
+        _RegistrosDigitales
+    )
+
+VAR _TipoDevolucionGeneral =
+    CALCULATE(
+        SELECTEDVALUE('4_BD_FISICO_DIGITAL'[Tipo_Devolucion]),
+        _RegistrosConTipo
+    )
+
+RETURN
+    SWITCH(
+        TRUE(),
+        _Key = "", "Otro canal de ingreso",
+        _CantidadRegistros = 0, "Otro canal de ingreso",
+        NOT ISBLANK(_TipoDevolucionDigital),
+            _TipoDevolucionDigital,
+        NOT ISBLANK(_TipoDevolucionGeneral),
+            _TipoDevolucionGeneral,
+        "Por Clasificar"
+    )
+
+
+--- [5_CI_Devoluciones].Tipo_Registro
+
+VAR _Key =
+    TRIM('5_CI_Devoluciones'[Key_Encuentro] & "")
+
+VAR _Registros =
+    FILTER(
+        ALL('4_BD_FISICO_DIGITAL'),
+        TRIM('4_BD_FISICO_DIGITAL'[KEY_ENCUENTRO] & "") = _Key
+            && '4_BD_FISICO_DIGITAL'[Estado_Enc]
+                IN {"UNICO", "ULTIMA DEVOLUCION"}
+    )
+
+VAR _RegistrosDigitales =
+    FILTER(
+        _Registros,
+        TRIM('4_BD_FISICO_DIGITAL'[Tipo_Registro] & "") = "Digital"
+            && NOT ISBLANK('4_BD_FISICO_DIGITAL'[Tipo_Registro])
+            && TRIM('4_BD_FISICO_DIGITAL'[Tipo_Registro] & "") <> ""
+    )
+
+VAR _TipoRegistroDigital =
+    CALCULATE(
+        SELECTEDVALUE('4_BD_FISICO_DIGITAL'[Tipo_Registro]),
+        _RegistrosDigitales
+    )
+
+VAR _TipoRegistroGeneral =
+    CALCULATE(
+        SELECTEDVALUE('4_BD_FISICO_DIGITAL'[Tipo_Registro]),
+        _Registros
+    )
+
+RETURN
+    SWITCH(
+        TRUE(),
+        _Key = "", "Otro canal de ingreso",
+        COUNTROWS(_Registros) = 0, "Otro canal de ingreso",
+        NOT ISBLANK(_TipoRegistroDigital),
+            _TipoRegistroDigital,
+        NOT ISBLANK(_TipoRegistroGeneral),
+            _TipoRegistroGeneral,
+        "Por Clasificar"
+    )
+
+
+--- [5_CI_Devoluciones].Detalle_Devo_Obs
+
+VAR _Key =
+    TRIM('5_CI_Devoluciones'[Key_Encuentro] & "")
+
+VAR _Registros =
+    FILTER(
+        ALL('4_BD_FISICO_DIGITAL'),
+        TRIM('4_BD_FISICO_DIGITAL'[KEY_ENCUENTRO] & "") = _Key
+            && '4_BD_FISICO_DIGITAL'[Estado_Enc]
+                IN {"UNICO", "ULTIMA DEVOLUCION"}
+    )
+
+VAR _CantidadRegistros =
+    COUNTROWS(_Registros)
+
+VAR _RegistrosConObservacion =
+    FILTER(
+        _Registros,
+        NOT ISBLANK('4_BD_FISICO_DIGITAL'[Observación/Detalle])
+            && TRIM('4_BD_FISICO_DIGITAL'[Observación/Detalle] & "") <> ""
+    )
+
+VAR _RegistrosDigitales =
+    FILTER(
+        _RegistrosConObservacion,
+        TRIM('4_BD_FISICO_DIGITAL'[Tipo_Registro] & "") = "Digital"
+    )
+
+VAR _CantidadObservaciones =
+    COUNTROWS(_RegistrosConObservacion)
+
+VAR _CantidadDigitales =
+    COUNTROWS(_RegistrosDigitales)
+
+VAR _DetalleDigital =
+    CALCULATE(
+        SELECTEDVALUE('4_BD_FISICO_DIGITAL'[Observación/Detalle]),
+        _RegistrosDigitales
+    )
+
+VAR _DetalleGeneral =
+    CALCULATE(
+        SELECTEDVALUE('4_BD_FISICO_DIGITAL'[Observación/Detalle]),
+        _RegistrosConObservacion
+    )
+
+RETURN
+    SWITCH(
+        TRUE(),
+        _Key = "", "No existe drive",
+        _CantidadRegistros = 0, "No existe drive",
+        _CantidadObservaciones = 0, "Falta de observaciones - Drive",
+        _CantidadDigitales > 0 && NOT ISBLANK(_DetalleDigital),
+            _DetalleDigital,
+        NOT ISBLANK(_DetalleGeneral), _DetalleGeneral,
+        "Por Clasificar"
+    )
+
+---Detalle de motivos u observaciones registrados en el Drive de Torre de Control – Físicos (Eva) y en el registro de Digitales (Aunados), considerando únicamente los casos que cuenten con información en las tres fuentes de datos.
+
+--- [5_CI_Devoluciones].Fecha_Devo_IAFA
+
+VAR _Key =
+    TRIM('5_CI_Devoluciones'[Key_Encuentro] & "")
+
+VAR _Registros =
+    FILTER(
+        ALL('4_BD_FISICO_DIGITAL'),
+        TRIM('4_BD_FISICO_DIGITAL'[KEY_ENCUENTRO] & "") = _Key
+            && '4_BD_FISICO_DIGITAL'[Estado_Enc]
+                IN {"UNICO", "ULTIMA DEVOLUCION"}
+    )
+
+VAR _Fecha =
+    MAXX(
+        _Registros,
+        '4_BD_FISICO_DIGITAL'[Fecha_Devo_IAFA]
+    )
+
+RETURN
+    IF(
+        _Key = "" || ISBLANK(_Fecha),
+        BLANK(),
+        _Fecha
+    )
+
+
+--- [LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b].Año
+YEAR([Date])
+
+--- [LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b].Día
+DAY([Date])
+
+--- [5_CI_Devoluciones].Rango_Dias_Cosecha
+
+IF(
+    DATEDIFF('5_CI_Devoluciones'[Fecha Data], TODAY(), DAY) <= 180,
+    "< 180 Dias",
+    ">180 Dias"
+)
+
+--- [5_CI_Devoluciones].EST_RECIBIDO
+LOOKUPVALUE(data_encuentros_ci[est_recibido],data_encuentros_ci[KEY],'5_CI_Devoluciones'[Key])
+
+--- [data_encuentros_ci].KEY
+data_encuentros_ci[sociedad]&data_encuentros_ci[referencia]
+
+--- [5_CI_Devoluciones].EST_DEVUELTO
+LOOKUPVALUE(data_encuentros_ci[est_devuelto],data_encuentros_ci[KEY],'5_CI_Devoluciones'[Key])
+
+--- [5_CI_Devoluciones].FECHA_RECIBIDO
+LOOKUPVALUE(data_encuentros_ci[fecha__recibido],data_encuentros_ci[KEY],'5_CI_Devoluciones'[Key])
+
+--- [5_CI_Devoluciones].FECHA_DEVUELTO
+LOOKUPVALUE(data_encuentros_ci[fecha_devuelto],data_encuentros_ci[KEY],'5_CI_Devoluciones'[Key])
+
+--- [5_CI_Devoluciones].DIAS_TRANS_DEV_SAP_DRIVE
+
+DATEDIFF(
+    '5_CI_Devoluciones'[FECHA_RECIBIDO],
+    '5_CI_Devoluciones'[FECHA_DEV_SAP_DRIVE],
+    DAY
+)
+
+--- [5_CI_Devoluciones].ESTADO_DIAS_IAFA
+
+VAR DiasTrans =
+    '5_CI_Devoluciones'[DIAS_TRANS_DEV_SAP_DRIVE]
+
+VAR Garante =
+    UPPER(TRIM('5_CI_Devoluciones'[Garante Homologado]))
+
+VAR FechaIAFA =
+    '5_CI_Devoluciones'[FECHA_DEVO_IAFA]
+
+VAR FechaDevuelto =
+    '5_CI_Devoluciones'[FECHA_DEVUELTO]
+
+RETURN
+    SWITCH(
+        TRUE(),
+
+        -- Si no existe fecha IAFAS, pero sí fecha SAP
+        ISBLANK(FechaIAFA)
+            && NOT(ISBLANK(FechaDevuelto)),
+            "EXTEMPORANEO-SAP",
+
+        -- Si no hay días calculados
+        ISBLANK(DiasTrans),
+            "SOLO CONTEMPLA TRANSITO DEVOLUCIONES",
+
+        -- Si los días son negativos
+        DiasTrans < 0,
+            "REVISAR",
+
+        -- RÍMAC, MAPFRE y SANITAS: hasta 15 días
+        Garante IN {"RÍMAC", "RIMAC", "MAPFRE", "SANITAS"}
+            && DiasTrans <= 15,
+            "NO EXTEMPORÁNEO",
+
+        Garante IN {"RÍMAC", "RIMAC", "MAPFRE", "SANITAS"}
+            && DiasTrans > 15,
+            "EXTEMPORÁNEO",
+
+        -- PACÍFICO y LA POSITIVA: hasta 20 días
+        Garante IN {"PACÍFICO", "PACIFICO", "LA POSITIVA"}
+            && DiasTrans <= 20,
+            "NO EXTEMPORÁNEO",
+
+        Garante IN {"PACÍFICO", "PACIFICO", "LA POSITIVA"}
+            && DiasTrans > 20,
+            "EXTEMPORÁNEO",
+
+        -- Otros garantes: hasta 30 días
+        DiasTrans <= 30,
+            "NO EXTEMPORÁNEO",
+
+        "EXTEMPORÁNEO"
+    )
+
+--- [5_CI_Devoluciones].FECHA_DEV_SAP_DRIVE
+
+IF(
+    ISBLANK('5_CI_Devoluciones'[FECHA_DEVO_IAFA]),
+    '5_CI_Devoluciones'[FECHA_DEVUELTO],
+    '5_CI_Devoluciones'[FECHA_DEVO_IAFA]
+)
+
+--- [LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879].Año
+YEAR([Date])
+
+--- [LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879].Día
+DAY([Date])
+
+--- [3_Envio_AMedica].GARANTE-FILTRO
+
+SWITCH(
+    TRUE(),
+    CONTAINSSTRING(LOWER('3_Envio_AMedica'[GARANTE HOMOLOGADO]), "mapfre"), "Mapfre",
+    CONTAINSSTRING(LOWER('3_Envio_AMedica'[GARANTE HOMOLOGADO]), "la positiva"), "La Positiva",
+    CONTAINSSTRING(LOWER('3_Envio_AMedica'[GARANTE HOMOLOGADO]), "rimac"), "Rimac",
+    CONTAINSSTRING(LOWER('3_Envio_AMedica'[GARANTE HOMOLOGADO]), "pacifico"), "Pacifico",
+    CONTAINSSTRING(LOWER('3_Envio_AMedica'[GARANTE HOMOLOGADO]), "semefa"), "Semefa",
+    CONTAINSSTRING(LOWER('3_Envio_AMedica'[GARANTE HOMOLOGADO]), "sanitas"), "Sanitas",
+    "Otros"
+)
+
+--- [LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430].Año
+YEAR([Date])
+
+--- [LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430].Día
+DAY([Date])
+
+--- [3_Envio_AMedica].Rango_fecha_Resuelto
+
+VAR Estado = '3_Envio_AMedica'[ESTADO RESPUESTA]
+VAR FechaEnvio = '3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]
+VAR DiasTranscurridos =
+    DATEDIFF(FechaEnvio, TODAY(), DAY)
+RETURN
+    SWITCH(
+        TRUE(),
+        Estado = "Resuelto", "0.[Ya resuelto]",
+        Estado = "sin resolver" && ISBLANK(FechaEnvio), "Sin fecha",
+        Estado = "sin resolver" && DiasTranscurridos < 0, "Fecha futura",
+        Estado = "sin resolver" && DiasTranscurridos <= 7, "1.[0-7 días]",
+        Estado = "sin resolver" && DiasTranscurridos <= 14, "2.[8-14 días]",
+        Estado = "sin resolver" && DiasTranscurridos <= 21, "3.[15-21 días]",
+        Estado = "sin resolver" && DiasTranscurridos <= 30, "4.[22-30]",
+        Estado = "sin resolver", "5.[Mas 60 Dias]",
+        BLANK()
+    )
+
+--- [3_Envio_AMedica].Validacion_Estado_Drive
+
+VAR EncuentroActual =
+    '3_Envio_AMedica'[Key_Encuentro]
+
+VAR FechaUltimoRegistro =
+    CALCULATE(
+        MAX('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]),
+        FILTER(
+            ALL('3_Envio_AMedica'),
+            '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+        )
+    )
+
+VAR EstadoUltimoRegistro =
+    CALCULATE(
+        MAX('3_Envio_AMedica'[ESTADO RESPUESTA]),
+        FILTER(
+            ALL('3_Envio_AMedica'),
+            '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+                && '3_Envio_AMedica'[FECHA ENVÍO AUDITORIA] = FechaUltimoRegistro
+        )
+    )
+
+VAR CantidadEncuentros =
+    CALCULATE(
+        COUNTROWS('3_Envio_AMedica'),
+        FILTER(
+            ALL('3_Envio_AMedica'),
+            '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+        )
+    )
+
+VAR EstadoActual =
+    '3_Envio_AMedica'[ESTADO RESPUESTA]
+
+RETURN
+    SWITCH(
+        TRUE(),
+
+        CantidadEncuentros = 1,
+            "UNICO",
+
+        EstadoUltimoRegistro = "RESUELTO"
+            && EstadoActual <> "RESUELTO",
+            "PENDIENTE ACTUALIZAR DRIVE",
+
+        EstadoUltimoRegistro = "RESUELTO"
+            && EstadoActual = "RESUELTO",
+            "ACTUALIZADO",
+
+        EstadoActual = "sin resolver",
+            "POR CERRAR ESTATUS",
+
+        "DUPLICADO"
+    )
+
+
+--- [3_Envio_AMedica].Sociedad
+
+VAR SedeOriginal =
+    UPPER(TRIM('3_Envio_AMedica'[SEDE]))
+
+VAR SedeNormalizada =
+    SUBSTITUTE(
+        SUBSTITUTE(
+            SUBSTITUTE(
+                SUBSTITUTE(
+                    SUBSTITUTE(SedeOriginal, "Á", "A"),
+                    "É", "E"
+                ),
+                "Í", "I"
+            ),
+            "Ó", "O"
+        ),
+        "Ú", "U"
+    )
+
+VAR SedeFinal =
+    SUBSTITUTE(SedeNormalizada, "Ü", "U")
+
+RETURN
+    SWITCH(
+        SedeFinal,
+        "VALLESUR", "1640",
+        "DELGADO", "1400",
+        "CAMINO REAL", "1630",
+        "ONCOCENTER", "1210",
+        "MIRAFLORES", "1650",
+        "BELLAVISTA", "1620",
+        "SERVIMEDICOS", "1610",
+        "AUNA CLINICA CHICLAYO", "1630",
+        "GSP TRUJILLO", "1630",
+        "AUNA GUARDIA CIVIL", "1210",
+        "SEDE OC C.ONCOSALUD", "1210",
+        "CHICLAYO", "1630",
+        "GUARDIA CIVIL", "1210",
+        BLANK()
+    )
+
+--- [3_Envio_AMedica].Observaciones
+
+VAR EncuentroActual = [Key_Encuentro]
+
+VAR RegistrosEncuentro =
+    FILTER(
+        ALL('4_BD_FISICO_DIGITAL'),
+        '4_BD_FISICO_DIGITAL'[KEY_ENCUENTRO] = EncuentroActual
+    )
+
+VAR RegistroPrioritario =
+    TOPN(
+        1,
+        RegistrosEncuentro,
+        IF(
+            '4_BD_FISICO_DIGITAL'[Estado_Enc] = "UNICO"
+                || '4_BD_FISICO_DIGITAL'[Estado_Enc] = "ULTIMA DEVOLUCION",
+            1,
+            0
+        ), DESC,
+        IF(
+            '4_BD_FISICO_DIGITAL'[Tipo_Registro] = "Digital",
+            1,
+            0
+        ), DESC
+    )
+
+RETURN
+    MAXX(
+        RegistroPrioritario,
+        '4_BD_FISICO_DIGITAL'[Observación/Detalle]
+    )
+
+--- [3_Envio_AMedica].Fecha_Data_Cierre
+LOOKUPVALUE(data_encuentros_devo[Fecha_Data],data_encuentros_devo[key_factura_encuentro],'3_Envio_AMedica'[Key_Encuentro])
+
+--- [LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2].Año
+YEAR([Date])
+
+--- [LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2].Día
+DAY([Date])
+
+--- [3_Envio_AMedica].Fecha_Dev_SAP
+
+VAR EncuentroActual = '3_Envio_AMedica'[Key_Encuentro]
+RETURN
+    CALCULATE(
+        MAX(data_encuentros_devo[fecha_hora_sistema]),
+        FILTER(
+            data_encuentros_devo,
+            data_encuentros_devo[key_factura_encuentro] = EncuentroActual
+                && data_encuentros_devo[estado_sap] = "DEVUELTO"
+        )
+    )
+
+--- [LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c].Año
+YEAR([Date])
+
+--- [LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c].Día
+DAY([Date])
+
+--- [3_Envio_AMedica].Fecha_Dev_SAP_drive
+
+IF(
+    NOT(ISBLANK('3_Envio_AMedica'[Fecha_Devo_IAFA])),
+    '3_Envio_AMedica'[Fecha_Devo_IAFA],
+    IF(
+        '3_Envio_AMedica'[Validacion_Estado_Drive] IN {
+            "UNICO",
+            "ULTIMA DEVOLUCION"
+        },
+        '3_Envio_AMedica'[Fecha_Dev_SAP],
+        BLANK()
+    )
+)
+
+--- [LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0].Año
+YEAR([Date])
+
+--- [LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0].Día
+DAY([Date])
+
+--- [LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58].Año
+YEAR([Date])
+
+--- [LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58].Día
+DAY([Date])
+
+--- [5_CI_Devoluciones].%Penalidad
+
+VAR Garante = '5_CI_Devoluciones'[Garante Homologado]
+VAR Sede = '5_CI_Devoluciones'[Sede]
+VAR Dias = '5_CI_Devoluciones'[Dias diferencia]
+
+RETURN
+SWITCH(
+    TRUE(),
+
+    /* ====================== RIMAC ====================== */
+    Garante = "RIMAC" && Sede = "Vallesur",
+        SWITCH(
+            TRUE(),
+            Dias <= 90, 0,
+            Dias <= 120, 0.02,
+            Dias <= 150, 0.04,
+            Dias <= 180, 0.08,
+            0.10
+        ),
+
+    Garante = "RIMAC"
+        && Sede IN {"Delgado","Bellavista","Miraflores","Camino Real","Oncocenter"},
+        SWITCH(
+            TRUE(),
+            Dias <= 90, 0,
+            Dias <= 120, 0.10,
+            Dias <= 150, 0.20,
+            Dias <= 180, 0.30,
+            0.50
+        ),
+
+    Garante = "RIMAC"
+        && NOT (
+            Sede IN {
+                "Delgado",
+                "Bellavista",
+                "Miraflores",
+                "Camino Real",
+                "Oncocenter",
+                "Vallesur"
+            }
+        ),
+        0,
+
+    /* ====================== PACIFICO ====================== */ ----rev ok
+    Garante = "PACIFICO",
+        SWITCH(
+            TRUE(),
+            Dias <= 180, 0,
+            Dias <= 365, 0.30,
+            1
+        ),
+
+    /* ====================== MAPFRE ====================== */
+    Garante = "MAPFRE",
+        SWITCH(
+            TRUE(),
+            Dias <= 180, 0,
+            Dias <= 365, 0.30,
+            Dias <= 546, 0.50,
+            1
+        ),
+
+    /* ====================== SEMEFA ====================== */
+    Garante = "SEMEFA"
+        && Sede IN {"Delgado","Bellavista","Camino Real"},
+        SWITCH(
+            TRUE(),
+            Dias <= 180, 0,
+            Dias <= 365, 0.30,
+            1
+        ),
+
+    Garante = "SEMEFA",
+        0,
+
+    /* ====================== GARANTES SIN PENALIDAD ====================== */
+    Garante IN {
+        "LA POSITIVA",
+        "OTROS",
+        "SANITAS"
+    },
+        0,
+
+    BLANK()
+)
+
+--- [5_CI_Devoluciones].Dias diferencia
+
+DATEDIFF(
+    '5_CI_Devoluciones'[Fecha Data],
+    TODAY(),
+    DAY
+)
+
+--- [3_Envio_AMedica].Alerta_Secuencia_Validacion
+
+VAR EncuentroActual =
+    '3_Envio_AMedica'[Key_Encuentro]
+
+VAR ValidacionActual =
+    TRIM('3_Envio_AMedica'[VALIDACIÓN DEL ARCHIVO])
+
+VAR FechaActual =
+    '3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]
+
+VAR PrimeraFechaConforme =
+    CALCULATE(
+        MIN('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]),
+        FILTER(
+            ALL('3_Envio_AMedica'),
+            '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+                && TRIM('3_Envio_AMedica'[VALIDACIÓN DEL ARCHIVO])
+                    IN {"CONFORME", "CONFORME2"}
+                && NOT ISBLANK(
+                    '3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]
+                )
+        )
+    )
+
+VAR PrimeraFechaNoConforme =
+    CALCULATE(
+        MIN('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]),
+        FILTER(
+            ALL('3_Envio_AMedica'),
+            '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+                && TRIM('3_Envio_AMedica'[VALIDACIÓN DEL ARCHIVO])
+                    = "NO CONFORME"
+                && NOT ISBLANK(
+                    '3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]
+                )
+        )
+    )
+
+VAR EsConforme =
+    ValidacionActual IN {"CONFORME", "CONFORME2"}
+
+VAR EsNoConforme =
+    ValidacionActual = "NO CONFORME"
+
+VAR SecuenciaNoConformeAConforme =
+    NOT ISBLANK(PrimeraFechaNoConforme)
+        && NOT ISBLANK(PrimeraFechaConforme)
+        && PrimeraFechaNoConforme < PrimeraFechaConforme
+
+RETURN
+    SWITCH(
+        TRUE(),
+
+        ISBLANK(ValidacionActual)
+            || ValidacionActual = "",
+            "POR ASIGNAR",
+
+        ISBLANK(FechaActual),
+            "SIN FECHA DE ENVÍO",
+
+        -- NO CONFORME A CONFORME: registros conformes
+        SecuenciaNoConformeAConforme
+            && EsConforme
+            && FechaActual >= PrimeraFechaConforme,
+            "NO CONFORME A CONFORME - CONFORME",
+
+        -- NO CONFORME A CONFORME: registros no conformes
+        SecuenciaNoConformeAConforme
+            && EsNoConforme
+            && FechaActual >= PrimeraFechaNoConforme,
+            "NO CONFORME A CONFORME - NO CONFORME",
+
+        -- CONFORME A NO CONFORME
+        NOT ISBLANK(PrimeraFechaConforme)
+            && NOT ISBLANK(PrimeraFechaNoConforme)
+            && PrimeraFechaConforme < PrimeraFechaNoConforme,
+            "ALERTA: CONFORME A NO CONFORME",
+
+        EsConforme,
+            "SIN CAMBIO DE SECUENCIA - CONFORME",
+
+        EsNoConforme,
+            "SIN CAMBIO DE SECUENCIA - NO CONFORME",
+
+        "OTROS"
+    )
+
+
+--- [3_Envio_AMedica].Alerta_Secuencia_Validacion - Grupo
+SWITCH(
+	TRUE,
+	ISBLANK('3_Envio_AMedica'[Alerta_Secuencia_Validacion]),
+	"(En blanco)",
+	'3_Envio_AMedica'[Alerta_Secuencia_Validacion] IN {"NO CONFORME A CONFORME - CONFORME",
+		"SIN CAMBIO DE SECUENCIA - CONFORME"},
+	"CONFORME",
+	'3_Envio_AMedica'[Alerta_Secuencia_Validacion] IN {"ALERTA: CONFORME A NO CONFORME",
+		"NO CONFORME A CONFORME - NO CONFORME",
+		"SIN CAMBIO DE SECUENCIA - NO CONFORME"},
+	"NO CONFORME",
+	'3_Envio_AMedica'[Alerta_Secuencia_Validacion]
+)
+
+--- [4_BD_FISICO_DIGITAL].Observacion_Normalizada
+
+VAR TextoOriginal =
+    UPPER(
+        COALESCE(
+            '4_BD_FISICO_DIGITAL'[Observación/Detalle],
+            ""
+        )
+    )
+
+VAR SinSaltos =
+    SUBSTITUTE(
+        SUBSTITUTE(
+            SUBSTITUTE(TextoOriginal, UNICHAR(10), " "),
+            UNICHAR(13), " "
+        ),
+        UNICHAR(160), " "
+    )
+
+VAR SinTildes =
+    SUBSTITUTE(
+        SUBSTITUTE(
+            SUBSTITUTE(
+                SUBSTITUTE(
+                    SUBSTITUTE(
+                        SUBSTITUTE(SinSaltos, "Á", "A"),
+                        "É", "E"
+                    ),
+                    "Í", "I"
+                ),
+                "Ó", "O"
+            ),
+            "Ú", "U"
+        ),
+        "Ñ", "N"
+    )
+
+RETURN
+    TRIM(SinTildes)
+
+--- [4_BD_FISICO_DIGITAL].Motivo_Homologado
+
+VAR Texto =
+    '4_BD_FISICO_DIGITAL'[Observacion_Normalizada]
+
+VAR Coincidencias =
+    FILTER(
+        ALL(Diccionario_Motivos),
+        CONTAINSSTRING(
+            Texto,
+            Diccionario_Motivos[PalabraClave]
+        )
+    )
+
+VAR ReglaSeleccionada =
+    TOPN(
+        1,
+        Coincidencias,
+        Diccionario_Motivos[Prioridad],
+        ASC
+    )
+
+RETURN
+    IF(
+        Texto = "",
+        "SIN OBSERVACION",
+        IF(
+            COUNTROWS(Coincidencias) = 0,
+            "POR VALIDAR",
+            CONCATENATEX(
+                ReglaSeleccionada,
+                Diccionario_Motivos[Motivo_Homologado],
+                ""
+            )
+        )
+    )
+
+--- [3_Envio_AMedica].Estado_enc
+
+VAR EncuentroActual =
+    '3_Envio_AMedica'[Key_Encuentro]
+
+VAR CantidadEncuentro =
+    CALCULATE(
+        COUNTROWS('3_Envio_AMedica'),
+        FILTER(
+            ALL('3_Envio_AMedica'),
+            '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+        )
+    )
+
+VAR UltimaFechaIAFAS =
+    CALCULATE(
+        MAX('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA]),
+        FILTER(
+            ALL('3_Envio_AMedica'),
+            '3_Envio_AMedica'[Key_Encuentro] = EncuentroActual
+        )
+    )
+
+VAR FechaRespuesta =
+    IFERROR(
+        DATEVALUE(
+            '3_Envio_AMedica'[FECHA DE RPTA DE AUDITORIA]
+        ),
+        BLANK()
+    )
+
+RETURN
+    SWITCH(
+        TRUE(),
+        CantidadEncuentro = 1, "UNICO",
+        NOT ISBLANK(FechaRespuesta)
+            && FechaRespuesta = UltimaFechaIAFAS,
+            "ULTIMA DEVOLUCION",
+        "DUPLICADO"
+    )
+
+--- [LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289].Año
+YEAR([Date])
+
+--- [LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289].NroMes
+MONTH([Date])
+
+--- [LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289].Mes
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289].NroTrimestre
+INT(([NroMes] + 2) / 3)
+
+--- [LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289].Trimestre
+"Trim. " & [NroTrimestre]
+
+--- [LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289].Día
+DAY([Date])
+
+--- [4_BD_FISICO_DIGITAL].Garante - ok
+
+VAR GaranteNormalizado =
+    SUBSTITUTE(
+        SUBSTITUTE(
+            SUBSTITUTE(
+                SUBSTITUTE(
+                    SUBSTITUTE(
+                        LOWER('4_BD_FISICO_DIGITAL'[Garante]),
+                        "á", "a"
+                    ),
+                    "é", "e"
+                ),
+                "í", "i"
+            ),
+            "ó", "o"
+        ),
+        "ú", "u"
+    )
+RETURN
+SWITCH(
+    TRUE(),
+
+    CONTAINSSTRING(GaranteNormalizado, "mapfre"), "Mapfre",
+    CONTAINSSTRING(GaranteNormalizado, "la positiva"), "La Positiva",
+    CONTAINSSTRING(GaranteNormalizado, "rimac"), "Rimac",
+    CONTAINSSTRING(GaranteNormalizado, "pacifico"), "Pacifico",
+    CONTAINSSTRING(GaranteNormalizado, "semefa"), "Semefa",
+    CONTAINSSTRING(GaranteNormalizado, "sanitas"), "Sanitas",
+
+    CONTAINSSTRING(GaranteNormalizado, "sedapal"), "La Protectora",
+    CONTAINSSTRING(GaranteNormalizado, "serv agua potab"), "La Protectora",
+    CONTAINSSTRING(GaranteNormalizado, "sima"), "La Protectora",
+    CONTAINSSTRING(GaranteNormalizado, "servicios industriales de la marina"), "La Protectora",
+    CONTAINSSTRING(GaranteNormalizado, "petroperu"), "La Protectora",
+    CONTAINSSTRING(GaranteNormalizado, "mef"), "La Protectora",
+
+    "Otros"
+)
+
+
+## CALC TABLES
+--- Fecha_Devolucion
+CALENDAR(DATE(2015,01,01),DATE(2027,12,31))
+ ------ Conecta con fecha de devolucion de factura
+
+--- DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02
+Calendar(Date(2015,1,1), Date(2015,1,1))
+
+--- LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57
+Calendar(Date(Year(MIN('3_Envio_AMedica'[Fecha_HOY])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[Fecha_HOY])), 12, 31))
+
+--- Dev_medico
+Row("Column", BLANK())
+
+--- LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819
+Calendar(Date(Year(MIN('2_Devo_Digitales'[Fecha de Recepción de factura])), 1, 1), Date(Year(MAX('2_Devo_Digitales'[Fecha de Recepción de factura])), 12, 31))
+
+--- LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf
+Calendar(Date(Year(MIN('2_Devo_Digitales'[Fecha de Carga])), 1, 1), Date(Year(MAX('2_Devo_Digitales'[Fecha de Carga])), 12, 31))
+
+--- LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f
+Calendar(Date(Year(MIN('2_Devo_Digitales'[Fecha de Atención])), 1, 1), Date(Year(MAX('2_Devo_Digitales'[Fecha de Atención])), 12, 31))
+
+--- LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e
+Calendar(Date(Year(MIN('2_Devo_Digitales'[Fecha Fact.])), 1, 1), Date(Year(MAX('2_Devo_Digitales'[Fecha Fact.])), 12, 31))
+
+--- LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50
+Calendar(Date(Year(MIN('2_Devo_Digitales'[Fecha Estado])), 1, 1), Date(Year(MAX('2_Devo_Digitales'[Fecha Estado])), 12, 31))
+
+--- LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b
+Calendar(Date(Year(MIN('2_Devo_Digitales'[Fecha NC])), 1, 1), Date(Year(MAX('2_Devo_Digitales'[Fecha NC])), 12, 31))
+
+--- LocalDateTable_bb56a072-def3-4763-8165-3b072f657331
+Calendar(Date(Year(MIN('3_Envio_AMedica'[FECHA DE ATENCIÓN])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[FECHA DE ATENCIÓN])), 12, 31))
+
+--- LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c
+Calendar(Date(Year(MIN('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[FECHA ENVÍO AUDITORIA])), 12, 31))
+
+--- LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1
+Calendar(Date(Year(MIN('3_Envio_AMedica'[FECHA DE RECEPCIÓN DE EXPENDIENTES])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[FECHA DE RECEPCIÓN DE EXPENDIENTES])), 12, 31))
+
+--- LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043
+Calendar(Date(Year(MIN('3_Envio_AMedica'[FECHA DE ENVIO  MEDICO AUNA ])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[FECHA DE ENVIO  MEDICO AUNA ])), 12, 31))
+
+--- LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b
+Calendar(Date(Year(MIN('3_Envio_AMedica'[FECHA DE REDIRECCIÓN])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[FECHA DE REDIRECCIÓN])), 12, 31))
+
+--- LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7
+Calendar(Date(Year(MIN('3_Envio_AMedica'[FECHA RESOLUCIÓN])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[FECHA RESOLUCIÓN])), 12, 31))
+
+--- LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177
+Calendar(Date(Year(MIN('1_Devo_Fisicas'[Fecha_Hoy])), 1, 1), Date(Year(MAX('1_Devo_Fisicas'[Fecha_Hoy])), 12, 31))
+
+--- Tabla_encuentros
+
+UNION(
+
+    /* ============================
+       DEVOLUCIONES DIGITALES
+       ============================ */
+
+    SELECTCOLUMNS(
+        '2_Devo_Digitales',
+
+        "KEY_ENCUENTRO",
+            '2_Devo_Digitales'[Key_Encuentro],
+
+        "ENCUENTROS",
+            '2_Devo_Digitales'[Encuentro],
+
+        "Nro_Factura",
+            '2_Devo_Digitales'[Factura]
+    ),
+
+    /* ============================
+       DEVOLUCIONES FÍSICAS
+       ============================ */
+
+    SELECTCOLUMNS(
+        '1_Devo_Fisicas',
+
+        "KEY_ENCUENTRO",
+            '1_Devo_Fisicas'[Key_Encuentro],
+
+        "ENCUENTROS",
+            '1_Devo_Fisicas'[Encuentro],
+
+        "Nro_factura",
+            '1_Devo_Fisicas'[Factura]
+
+    )
+)
+
+--- LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5
+Calendar(Date(Year(MIN('data_encuentros_devo'[fecha_apertura])), 1, 1), Date(Year(MAX('data_encuentros_devo'[fecha_apertura])), 12, 31))
+
+--- LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc
+Calendar(Date(Year(MIN('data_encuentros_devo'[fecha_alta])), 1, 1), Date(Year(MAX('data_encuentros_devo'[fecha_alta])), 12, 31))
+
+--- LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007
+Calendar(Date(Year(MIN('data_encuentros_devo'[Fecha_Data])), 1, 1), Date(Year(MAX('data_encuentros_devo'[Fecha_Data])), 12, 31))
+
+--- LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d
+Calendar(Date(Year(MIN('Fecha_Devolucion'[Date])), 1, 1), Date(Year(MAX('Fecha_Devolucion'[Date])), 12, 31))
+
+--- Fecha_Cosecha
+CALENDAR(DATE(2015,01,01),DATE(2027,12,31))
+ ------ Conecta con fecha apertura y alta en caso de cuentas hospitalarias
+
+--- LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1
+Calendar(Date(Year(MIN('Fecha_Cosecha'[Date])), 1, 1), Date(Year(MAX('Fecha_Cosecha'[Date])), 12, 31))
+
+--- 4_BD_FISICO_DIGITAL
+
+UNION(
+
+    /* ============================d_$0
+       DEVOLUCIONES DIGITALES
+       ============================ */
+
+    SELECTCOLUMNS(
+        '2_Devo_Digitales',
+
+        "KEY_ENCUENTRO",
+            '2_Devo_Digitales'[Key_Encuentro],
+
+        "ENCUENTROS",
+            '2_Devo_Digitales'[Encuentro],
+
+        "Sede",
+            '2_Devo_Digitales'[Sociedad],
+
+        "Importe_con_IGV",
+            '2_Devo_Digitales'[Importe (con IGV)],
+
+        "Garante-Hom",
+            '2_Devo_Digitales'[Garante],
+
+        "Garante",
+            '2_Devo_Digitales'[Aseguradora],    
+
+        "Fecha_Devo_IAFA",
+            '2_Devo_Digitales'[Fecha de Carta de la IAFAS],
+
+        "Fecha_Recibido_IAFA",
+            '2_Devo_Digitales'[Fecha de Recepción de factura],
+
+        "Tipo_Encuentro",
+            '2_Devo_Digitales'[Tipo_episodio],
+
+        "Tipo_Devolucion",
+            '2_Devo_Digitales'[Tipo Devolución],       
+
+        "Estatus_Expediente",
+            '2_Devo_Digitales'[Estatus],
+
+        "Estado_SAP",
+            '2_Devo_Digitales'[Estado SAP Actual],
+
+        "Estado_Enc",
+            '2_Devo_Digitales'[Estado_enc],
+
+        "Sede_inst",
+            '2_Devo_Digitales'[Sede],
+
+        "Factura",
+            '2_Devo_Digitales'[Factura],
+               
+        "Observación/Detalle",
+            '2_Devo_Digitales'[Detalle de observación], 
+
+        "Tipo_Registro",
+            '2_Devo_Digitales'[Tipo_Dev_Reg]
+    ),
+
+    /* ============================
+       DEVOLUCIONES FÍSICAS
+       ============================ */
+
+    SELECTCOLUMNS(
+        '1_Devo_Fisicas',
+
+        "KEY_ENCUENTRO",
+            '1_Devo_Fisicas'[Key_Encuentro],
+
+        "ENCUENTROS",
+            '1_Devo_Fisicas'[Encuentro],
+
+        "Sede",
+            '1_Devo_Fisicas'[Sede],  
+
+        "Importe_con_IGV",
+            '1_Devo_Fisicas'[Importe (con IGV)],
+        
+        "Garante-Hom",
+            '1_Devo_Fisicas'[Garante],
+
+        "Garante",
+            '1_Devo_Fisicas'[Compañía],
+
+        "Fecha_Devo_IAFA",
+            '1_Devo_Fisicas'[Fecha de Carta de la IAFAS / Fecha de Recepcion del Expediente ],
+
+        "Fecha_Recibido_IAFA",
+            '1_Devo_Fisicas'[Fecha de Recepción de factura],
+        
+        "Tipo_Encuentro",
+            '1_Devo_Fisicas'[Tipo_episodio],
+
+        "Tipo_Devolucion",
+            '1_Devo_Fisicas'[Tipo Devolucion],   
+
+        "Estatus_Expediente",
+            '1_Devo_Fisicas'[Estatus],
+
+        "Estado_SAP",
+            '1_Devo_Fisicas'[Estado_SAP],
+
+        "Estado_Enc",
+            '1_Devo_Fisicas'[Estado_enc],
+        
+        "Sede_inst",
+            '1_Devo_Fisicas'[Sede],
+
+        "Factura",
+            '1_Devo_Fisicas'[Factura],
+
+        "Observación/Detalle",
+            '1_Devo_Fisicas'[Detalle],           
+
+        "Tipo_Registro",
+            '1_Devo_Fisicas'[Tipo_Dev_Reg]
+
+    )
+)
+
+--- LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0
+Calendar(Date(Year(MIN('data_encuentros_devo'[fecha_hora_sistema])), 1, 1), Date(Year(MAX('data_encuentros_devo'[fecha_hora_sistema])), 12, 31))
+
+--- LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha de Apertura])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha de Apertura])), 12, 31))
+
+--- LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha de Alta])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha de Alta])), 12, 31))
+
+--- LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha])), 12, 31))
+
+--- LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha Data])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha Data])), 12, 31))
+
+--- LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha de Cierre])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha de Cierre])), 12, 31))
+
+--- LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha Sistema])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha Sistema])), 12, 31))
+
+--- LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha de Emisión])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha de Emisión])), 12, 31))
+
+--- LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha de Envio])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha de Envio])), 12, 31))
+
+--- LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha de Estado])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha de Estado])), 12, 31))
+
+--- LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[F.Ult.Recibido])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[F.Ult.Recibido])), 12, 31))
+
+--- LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[F.Ult.Devuelto])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[F.Ult.Devuelto])), 12, 31))
+
+--- Med_CI
+Row("Column", BLANK())
+
+--- LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[Fecha_Devo_IAFA])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[Fecha_Devo_IAFA])), 12, 31))
+
+--- LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[FECHA_DEV_SAP_DRIVE])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[FECHA_DEV_SAP_DRIVE])), 12, 31))
+
+--- LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430
+Calendar(Date(Year(MIN('3_Envio_AMedica'[Fecha_Devo_IAFA])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[Fecha_Devo_IAFA])), 12, 31))
+
+--- LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2
+Calendar(Date(Year(MIN('3_Envio_AMedica'[Fecha_Data_Cierre])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[Fecha_Data_Cierre])), 12, 31))
+
+--- LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c
+Calendar(Date(Year(MIN('3_Envio_AMedica'[Fecha_Dev_SAP])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[Fecha_Dev_SAP])), 12, 31))
+
+--- LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0
+Calendar(Date(Year(MIN('3_Envio_AMedica'[Fecha_Dev_SAP_drive])), 1, 1), Date(Year(MAX('3_Envio_AMedica'[Fecha_Dev_SAP_drive])), 12, 31))
+
+--- LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58
+Calendar(Date(Year(MIN('5_CI_Devoluciones'[FECHA_DEVUELTO])), 1, 1), Date(Year(MAX('5_CI_Devoluciones'[FECHA_DEVUELTO])), 12, 31))
+
+--- Diccionario_Motivos
+
+DATATABLE(
+    "Prioridad", INTEGER,
+    "PalabraClave", STRING,
+    "Tipo_Homologado", STRING,
+    "Categoria_Homologada", STRING,
+    "Motivo_Homologado", STRING,
+    {
+        // ==========================
+        // DEVOLUCIONES MEDICAS
+        // ==========================
+
+        {1, "DIAGNOSTICO NO ES EMERGENCIA", "Médica", "Diagnóstico y pertinencia", "Atención no califica como emergencia"},
+        {2, "NO CORRESPONDE A UNA EMERGENCIA", "Médica", "Diagnóstico y pertinencia", "Atención no califica como emergencia"},
+        {3, "FACTURAR BAJO BENEFICIO AMBULATORIO", "Médica", "Diagnóstico y pertinencia", "Atención no califica como emergencia"},
+
+        {4, "VITAMINA D Y VITAMINA B12 MEDICAMENTE NO NECESARIO", "Médica", "Medicamentos y exámenes", "Examen auxiliar no pertinente"},
+        {5, "VITAMINA D MEDICAMENTE NO NECESARIO", "Médica", "Medicamentos y exámenes", "Examen auxiliar no pertinente"},
+        {6, "VITAMINA D SIN PERTINENCIA", "Médica", "Medicamentos y exámenes", "Examen auxiliar no pertinente"},
+
+        {7, "PROCALCITONINA MEDICAMENTE NO NECESARIO", "Médica", "Medicamentos y exámenes", "Examen auxiliar no pertinente"},
+        {8, "PROCALCITONINA SIN PERTINENCIA", "Médica", "Medicamentos y exámenes", "Examen auxiliar no pertinente"},
+        {9, "PROCALCITONINA NO PERTINENTE", "Médica", "Medicamentos y exámenes", "Examen auxiliar no pertinente"},
+
+        {10, "USO DE AINES TOPICOS", "Médica", "Medicamentos", "Medicamento no pertinente o duplicado"},
+        {11, "EXCESO DE ANALISIS SOLICITADOS", "Médica", "Exámenes auxiliares", "Exámenes en exceso o incluidos en otro estudio"},
+        {12, "EXAMEN COMPLETO DE ORINA CONSIDERADO EN EXCESO", "Médica", "Exámenes auxiliares", "Exámenes en exceso o incluidos en otro estudio"},
+        {13, "EXAMENES DE LABORATORIO NO PERTINENTE", "Médica", "Exámenes auxiliares", "Examen auxiliar no pertinente"},
+        {14, "MEDICAMENTO NO PERTINENTE", "Médica", "Medicamentos", "Medicamento no pertinente o duplicado"},
+
+        {15, "NO PROCEDE COBRO POR INTERCONSULTA", "Médica", "Honorarios médicos", "Interconsulta no reconocida"},
+        {16, "INTERCONSULTA MEDICA NO PROCEDE", "Médica", "Honorarios médicos", "Interconsulta no reconocida"},
+        {17, "EXCESO DE HONORARIOS MEDICOS", "Médica", "Honorarios médicos", "Exceso de honorarios médicos"},
+        {18, "EMERGENCISTA REALIZA TRIAJE", "Médica", "Honorarios médicos", "Honorario de emergencista no reconocido"},
+        {19, "NO PROCEDE COBRO POR BALANCE MUSCULAR", "Médica", "Procedimientos", "Servicio incluido en otra prestación"},
+        {20, "NO PROCEDE COBRO POR SEDACION EN PROCEDIMIENTOS DIAGNOSTICOS", "Médica", "Procedimientos", "Sedación no reconocida"},
+        {21, "EXCESO DE EQUIPOS INSUMOS O PROCEDIMIENTOS", "Médica", "Procedimientos e insumos", "Exceso de equipos, insumos o procedimientos"},
+        {22, "CONSULTA INCLUIDA EN PROCEDIMIENTO", "Médica", "Honorarios médicos", "Servicio incluido en otra prestación"},
+        {23, "PROCEDIMIENTO NO REALIZADO", "Médica", "Procedimientos", "Procedimiento no realizado"},
+        {24, "PROCEDIMIENTO NO PERTINENTE", "Médica", "Procedimientos", "Procedimiento no pertinente"},
+
+        // ==========================
+        // DEVOLUCIONES ADMINISTRATIVAS
+        // ==========================
+
+        {25, "EXPEDIENTE INCOMPLETO", "Administrativa", "Documentación", "Expediente incompleto"},
+        {26, "NO SE ADJUNTA HISTORIA CLINICA", "Administrativa", "Documentación", "Historia clínica faltante"},
+        {27, "FALTA HISTORIA CLINICA", "Administrativa", "Documentación", "Historia clínica faltante"},
+        {28, "ADJUNTAR RESULTADOS COMPLETOS", "Administrativa", "Documentación", "Falta de resultados de exámenes"},
+        {29, "NO SE ADJUNTA INFORME DE PROCEDIMIENTOS", "Administrativa", "Documentación", "Falta de informe de procedimiento"},
+
+        {30, "NO SE EVIDENCIA FIRMA Y SELLO EN HOJA SITED", "Administrativa", "SITEDS", "Falta de firma o sello en SITEDS"},
+        {31, "PACIENTE DEBE FIRMAR HOJA SITED", "Administrativa", "SITEDS", "Falta de firma o sello en SITEDS"},
+        {32, "SITED SIN SELLO", "Administrativa", "SITEDS", "Falta de firma o sello en SITEDS"},
+
+        {33, "CARTA DE GARANTIA CONSUMIDA", "Administrativa", "Carta de garantía", "Carta de garantía utilizada previamente"},
+        {34, "NO HAY CARTA DE GARANTIA", "Administrativa", "Carta de garantía", "Falta de carta de garantía"},
+        {35, "FALTA CARTA DE GARANTIA", "Administrativa", "Carta de garantía", "Falta de carta de garantía"},
+        {36, "INCLUIR CARTA GARANTIA EN EL ARCHIVO SO1", "Administrativa", "TEDEF", "Carta de garantía no incluida en trama"},
+
+        {37, "MONTO DE LA TRAMA NO COINCIDE", "Administrativa", "TEDEF", "Diferencia entre monto de trama y factura"},
+        {38, "MONTO QUE SE HA REGISTRADO EN EL EXCEL DEL REINGRESO", "Administrativa", "TEDEF", "Diferencia entre monto de trama y factura"},
+        {39, "FECHA DE EMISION QUE SE HA REGISTRADO", "Administrativa", "TEDEF", "Error en fecha de emisión de trama"},
+        {40, "TRAMA TEDEF NO COINCIDE CON EXPED", "Administrativa", "TEDEF", "Trama no coincide con expediente físico"},
+        {41, "ERROR EN DATOS DE TRAMA TEDEF", "Administrativa", "TEDEF", "Error en trama TEDEF"},
+        {42, "TRAMA TEDEF", "Administrativa", "TEDEF", "Error en trama TEDEF"},
+
+        {43, "COSTO PACIENTE MES", "Administrativa", "Modalidad de facturación", "Facturación corresponde a CPM"},
+        {44, "RIESGO COMPARTIDO", "Administrativa", "Modalidad de facturación", "Facturación corresponde a riesgo compartido"},
+        {45, "PAGO POR SERVICIOS", "Administrativa", "Modalidad de facturación", "Modalidad de pago por servicios incorrecta"},
+
+        {46, "COPAGO INSUFICIENTE", "Administrativa", "Copago y coaseguro", "Copago incorrecto o insuficiente"},
+        {47, "FALTA APLICAR EL COPAGO", "Administrativa", "Copago y coaseguro", "Copago incorrecto o insuficiente"},
+        {48, "ERROR EN COASEGURO", "Administrativa", "Copago y coaseguro", "Error en cálculo de coaseguro"},
+
+        {49, "ATENCIONES EXTEMPORANEAS MAYORES A 12 MESES", "Administrativa", "Plazos y penalidades", "Facturación extemporánea"},
+        {50, "PENALIDAD POR EXTEMPORANEIDAD", "Administrativa", "Plazos y penalidades", "Facturación extemporánea"},
+        {51, "ATENCION EXTEMPORANEA", "Administrativa", "Plazos y penalidades", "Facturación extemporánea"},
+
+        {52, "EXPEDIENTE PERTENECE A SOAT", "Administrativa", "Cobertura y financiador", "Expediente corresponde a otro financiador"},
+        {53, "IMPORTE MAXIMO ACORDADO", "Administrativa", "Conciliación", "Expediente fuera del alcance de conciliación"},
+        {54, "MONTO FACTURADO NO COINCIDE CON LO PACTADO EN CPM", "Administrativa", "Modalidad de facturación", "Diferencia de monto según contrato CPM"}
+    }
+)
+
+--- LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289
+Calendar(Date(Year(MIN('4_BD_FISICO_DIGITAL'[Fecha_Devo_IAFA])), 1, 1), Date(Year(MAX('4_BD_FISICO_DIGITAL'[Fecha_Devo_IAFA])), 12, 31))
+
+
+## POWER QUERY
+--- 3_Envio_AMedica
+let
+    Origen = Csv.Document(File.Contents("G:\Ciclo de Efectivo\4. Friedman A\7. Devoluciones\BASE_GENERAL.csv"),[Delimiter=",", Columns=55, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+
+    #"Encabezados promovidos" = Table.PromoteHeaders(
+        Origen,
+        [PromoteAllScalars = true]
+    ),
+
+    // Primero dejamos las columnas como texto
+    #"Tipos texto" = Table.TransformColumnTypes(
+        #"Encabezados promovidos",
+        {
+            {"TIPO ATENCIÓN", type text},
+            {"TIPO FACTURA", type text},
+            {"SEDE", type text},
+            {"COMPAÑIA", type text},
+            {"GARANTE HOMOLOGADO", type text},
+            {"ESTADO PARCIAL", type text},
+            {"N° FACTURA", type text},
+            {"FECHA DE ATENCIÓN", type text},
+            {"DATOS PACIENTE", type text},
+            {"ENCUENTRO", type text},
+            {"IMPORTE (CON IGV)", type text},
+            {"VALIDACIÓN MONTO", type text},
+            {"CONTINGENTE", type text},
+            {"FECHA ENVÍO AUDITORIA", type text},
+            {"MES ENVÍO", type text},
+            {"ESTADO FINAL", type text},
+            {"RESPUESTA EN ZENTRA", type text},
+            {"FECHA DE RPTA DE AUDITORIA", type text},
+            {"OBSERVACION", type text},
+            {"CONCATENADO", type text},
+            {"VALIDACIÓN DEL ARCHIVO", type text},
+            {"TIPO DE ENCUENTRO", type text},
+            {"TIPO DE ATENCIÓN", type text},
+            {"TIENE CODIGOS MULTIPLES", type text},
+            {"MEDICO AUDITOR", type text},
+            {"FECHA DE RECEPCIÓN DE EXPENDIENTES", type text},
+            {"FECHA DE ENVIO  MEDICO AUNA ", type text},
+            {"MEDICO REDIRIGIDO", type text},
+            {"FECHA DE REDIRECCIÓN", type text},
+            {"TIPO DE ENCUENTRO_1", type text},
+            {"HC PACIENTE", type text},
+            {"FECHA RESOLUCIÓN", type text},
+            {"MES", type text},
+            {"ESTADO RESPUESTA", type text},
+            {"DÍAS DE RESOLUCIÓN", type text},
+            {"RANGO DÍAS", type text},
+            {"Rango Monto", type text},
+            {"A", type text},
+            {"B", type text},
+            {"C", type text},
+            {"D", type text},
+            {"E", type text},
+            {"F", type text},
+            {"G", type text},
+            {"H", type text},
+            {"I", type text},
+            {"J", type text},
+            {"K", type text},
+            {"L", type text},
+            {"M", type text},
+            {"N", type text},
+            {"O", type text},
+            {"PACIFICO RM", type text},
+            {"COMETARIO", type text},
+            {"validar data", type text}
+        }
+    ),
+
+    // IMPORTE: coma = miles / punto = decimal
+    #"Importe convertido" = Table.TransformColumnTypes(
+        #"Tipos texto",
+        {
+            {"IMPORTE (CON IGV)", type number}
+        },
+        "en-US"
+    ),
+
+    // FECHAS: día/mes/año
+    #"Fechas convertidas" = Table.TransformColumnTypes(
+        #"Importe convertido",
+        {
+            {"FECHA DE ATENCIÓN", type date},
+            {"FECHA ENVÍO AUDITORIA", type date},
+            {"FECHA DE RECEPCIÓN DE EXPENDIENTES", type date},
+            {"FECHA DE ENVIO  MEDICO AUNA ", type date},
+            {"FECHA DE REDIRECCIÓN", type date},
+            {"FECHA RESOLUCIÓN", type date}
+        },
+        "es-PE"
+    ),
+
+    // Números enteros
+    #"Números convertidos" = Table.TransformColumnTypes(
+        #"Fechas convertidas",
+        {
+            {"HC PACIENTE", Int64.Type},
+            {"DÍAS DE RESOLUCIÓN", Int64.Type}
+        }
+    ),
+  #"Filas filtradas" = Table.SelectRows(#"Números convertidos", each ([TIPO ATENCIÓN] <> ""))
+
+in
+    #"Filas filtradas"
+
+--- 1_Devo_Fisicas
+let
+
+    Origen = GoogleSheets.Contents(
+        "https://docs.google.com/spreadsheets/d/1Buqx8PwNfZfeLg-3jQBXFeEsbDieGLWdWPBZdy0NMVQ/edit?gid=230366514#gid=230366514"
+    ),
+
+    #"Navegación 1" =
+        Origen{[name = "FISICO GENERAL", ItemKind = "Table"]}[Data],
+
+    #"Encabezados promovidos" =
+        Table.PromoteHeaders(
+            #"Navegación 1",
+            [PromoteAllScalars=true]
+        ),
+
+    #"Importe corregido" =
+        Table.TransformColumns(
+            #"Encabezados promovidos",
+            {
+                {
+                    "Importe (con IGV)",
+                    each
+                        if _ = null then
+                            null
+                        else if Value.Is(_, type date) then
+                            Date.Year(_) + (Date.Month(_) / 100)
+                        else if Value.Is(_, type datetime) then
+                            Date.Year(_) + (Date.Month(_) / 100)
+                        else
+                            try Number.From(_) otherwise null,
+                    type number
+                }
+            }
+        ),
+    #"Tipo cambiado" = Table.TransformColumnTypes(#"Importe corregido",{{"Fecha de Carta de la IAFAS / Fecha de Recepcion del Expediente ", type date}}),
+    #"Filas filtradas" = Table.SelectRows(#"Tipo cambiado", each [Encuentro] <> null and [Encuentro] <> "")
+
+in
+    #"Filas filtradas"
+
+--- 2_Devo_Digitales
+let
+    Origen = Excel.Workbook(
+        File.Contents("G:\Ciclo de Efectivo\4. Friedman A\7. Devoluciones\1_Dev_Digitales_Aunados.xlsx"),
+        null,
+        true
+    ),
+
+    #"Navegación 1" = Origen{[Item="Dev_Digitales", Kind="Sheet"]}[Data],
+
+    #"Encabezados promovidos" = Table.PromoteHeaders(
+        #"Navegación 1",
+        [PromoteAllScalars=true]
+    ),
+
+    #"Tipo cambiado" = Table.TransformColumnTypes(
+        #"Encabezados promovidos",
+        {
+            {"Aseguradora", type text},
+            {"Tipo Devolución", type text},
+            {"Detalle de observación", type text},
+            {"Fecha de Recepción de factura", type date},
+            {"Fecha de Carta de la IAFAS", type date},
+            {"Fecha de Carga", type date},
+            {"Usuario", type text},
+            {"Persona asignada", type text},
+            {"Encuentro", type text},
+            {"Sede", type text},
+            {"Sociedad", type text},
+            {"Tipo de Atención", type text},
+            {"Fecha de Atención", type date},
+            {"Datos Paciente", type text},
+            {"Empresa", type text},
+            {"Factura", type text},
+            {"Fecha Fact.", type date},
+            {"Observacion", type text},
+            {"Estado SAP Actual", type text},
+            {"Fecha Estado", type date},
+            {"Control Fecha", type text},
+            {"Moneda", type text},
+            {"Importe (con IGV)", type number},
+            {"Fecha NC", type date},
+            {"N° Nota de Crédito", type text},
+            {"Importe de NC", type number}
+        },
+        "es"
+    ),
+
+    #"Sin tildes" = Table.TransformColumns(
+        #"Tipo cambiado",
+        {
+            {
+                "Tipo Devolución",
+                each if _ = null then null else
+                    Text.Replace(
+                        Text.Replace(
+                            Text.Replace(
+                                Text.Replace(
+                                    Text.Replace(_, "á", "a"),
+                                    "é", "e"
+                                ),
+                                "í", "i"
+                            ),
+                            "ó", "o"
+                        ),
+                        "ú", "u"
+                    ),
+                type text
+            }
+        }
+    )
+
+in
+    #"Sin tildes"
+
+--- Tipo_Devolucion
+let
+  Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45W8k1NyUzOV4rViVZyTMnNzMssLilKLMksAwrFAgA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Tipo_Devolucion = _t]),
+    #"Tipo cambiado" = Table.TransformColumnTypes(Origen,{{"Tipo_Devolucion", type text}})
+in
+  #"Tipo cambiado"
+
+--- Tipo_Registro
+let
+  Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WcslMzyxJzFGK1YlWcssszkzOV4qNBQA=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Tipo_Registro = _t])
+in
+  Origen
+
+--- Sede_Institucion
+let
+  Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("RYxBCsIwEEWvErL2ElqhK1GsuAldDMmoI9MMTJpAD+UpvJghWbh7j/95ztlz9OIxrqh23jl7IoUHi2JqegdmTLlvB2SGQmmFpvscwQz8/UTyFV7kGTZp0xH5CaHzhFpowUBeenOAhaKYKwI3H6eLuWl+E7P8w2MGDVS7VKj+5h8=", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Sede_Institucion = _t]),
+    #"Tipo cambiado" = Table.TransformColumnTypes(Origen,{{"Sede_Institucion", type text}})
+in
+  #"Tipo cambiado"
+
+--- Aseguradora
+let
+  Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCsrMTUxWitWJVvJJVCjIL84sySxLBPN9EwvSilLBzODEvMySxGIw27+kKB/CCkhMzkzLTM6HKEnNTU0DaowFAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Garante = _t])
+in
+  Origen
+
+--- Estatus_Devo
+let
+  Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WCkjNS8lMzStJVYrViVYKSi0uTc0pyVeKjQUA", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Estatus = _t])
+in
+  Origen
+
+--- data_encuentros_devo
+let
+    Origen = Odbc.DataSource("dsn=SimbaAthena_PRD_OperacionesCiclo", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Origen{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-cicloefectivo_Schema" = AwsDataCatalog_Database{[Name="auna-dl-cicloefectivo",Kind="Schema"]}[Data],
+    data_encuentros_devo_Table = #"auna-dl-cicloefectivo_Schema"{[Name="data_encuentros_devo",Kind="Table"]}[Data]
+in
+    data_encuentros_devo_Table
+
+--- Tipo_Encuentro
+let
+  Origen = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i45WcvV1DXJ39XP2dFSK1YlWcvb3Cw71CXEMVnCNCHEN8nMMBgt7+AcHeIY4+nhGOTp7+vspxcYCAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Tipo_episodio = _t])
+in
+  Origen
+
+--- 5_CI_Devoluciones
+let
+    // =====================================================
+    // 1. ORIGEN DE DATOS
+    // =====================================================
+    RutaArchivo = "G:\Ciclo de Efectivo\4. Friedman A\4. Carteras internas diarias\Cartera Interna 14.12.xlsx",
+
+    LibroExcel = Excel.Workbook(
+        File.Contents(RutaArchivo),
+        null,
+        true
+    ),
+
+    HojaDevoluciones = LibroExcel{
+        [Item = "cartera_interna", Kind = "Sheet"]
+    }[Data],
+
+    // =====================================================
+    // 2. PREPARACIÓN DE LA TABLA
+    // =====================================================
+    Encabezados = Table.PromoteHeaders(
+        HojaDevoluciones,
+        [PromoteAllScalars = true]
+    ),
+
+    // =====================================================
+    // 3. TIPIFICACIÓN DE COLUMNAS
+    // =====================================================
+    TiposColumnas = {
+        {"Sociedad", Int64.Type},
+        {"Key", type text},
+        {"Sede", type text},
+        {"Institución", type text},
+        {"Referencia", type text},
+        {"Remesa", type text},
+        {"Encuentro", type text},
+        {"Nombre Paciente", type text},
+        {"DNI", type text},
+        {"Nombre Cliente", type text},
+        {"Poliza", type text},
+        {"Garante", type text},
+        {"Garante Homologado", type text},
+        {"Tipo Encuentro", type text},
+        {"Tipo Encuentro Homologado", type text},
+        {"Mecanismo", type text},
+        {"Plan", type text},
+        {"Empresa", type text},
+        {"Fecha de Apertura", type date},
+        {"Fecha de Alta", type date},
+        {"Fecha", type date},
+        {"Buckets de Anticuamiento", type text},
+        {"Fecha Data", type date},
+        {"Cruce año", Int64.Type},
+        {"Fecha de Cierre", type date},
+        {"Periodo Apert", Int64.Type},
+        {"Periodo Alta", Int64.Type},
+        {"Monto", type number},
+        {"Monto IGV", type number},
+        {"Monto Total", type number},
+        {"Estado Actual", type text},
+        {"Fecha Sistema", type date},
+        {"Fecha de Emisión", type date},
+        {"Fecha de Envio", type date},
+        {"Fecha de Estado", type date},
+        {"F.Ult.Recibido", type date},
+        {"F.Ult.Devuelto", type date},
+        {"Condiciones de pago", type text},
+        {"Usuario", type text},
+        {"Cantidad NC Aplicadas", Int64.Type},
+        {"Cantidad NC Fantasma", Int64.Type},
+        {"Monto NC Total", Int64.Type},
+        {"Estado Abono", type text},
+        {"Usuario Agrupado", type text},
+        {"Estado_Actual_Responsable", type text},
+        {"Estado_Actual_Cartera", type text},
+        {"Responsable", type text},
+        {"Mesa", type text},
+        {"Red - Auna", type text},
+        {"EJECUTIVO DE TRAMA", type text},
+        {"ESTADO TRAMA", type text},
+        {"MOTIVO RECHAZO / OBSERVACION", type text},
+        {"SINIESTRO", type text}
+    },
+
+    DatosTipificados = Table.TransformColumnTypes(
+        Encabezados,
+        TiposColumnas,
+        "es"
+    )
+
+// =====================================================
+// 4. RESULTADO FINAL
+// =====================================================
+in
+    DatosTipificados
+
+--- data_encuentros_ci
+let
+    Origen = Odbc.DataSource("dsn=SimbaAthena_PRD_OperacionesCiclo", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Origen{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-cicloefectivo_Schema" = AwsDataCatalog_Database{[Name="auna-dl-cicloefectivo",Kind="Schema"]}[Data],
+    data_encuentros_ci_Table = #"auna-dl-cicloefectivo_Schema"{[Name="data_encuentros_ci",Kind="Table"]}[Data]
+in
+    data_encuentros_ci_Table
+
+
+## SCHEMA
+                                                  TableName                                                       ColumnName  PandasDataType
+0                                            1_Devo_Fisicas                                                             Sede          string
+1                                            1_Devo_Fisicas                                                         Compañía          string
+2                                            1_Devo_Fisicas                                                          Factura          string
+3                                            1_Devo_Fisicas                                    Fecha de Recepción de factura          string
+4                                            1_Devo_Fisicas  Fecha de Carta de la IAFAS / Fecha de Recepcion del Expediente   datetime64[ns]
+5                                            1_Devo_Fisicas                                                  Tipo Devolucion          string
+6                                            1_Devo_Fisicas                                                          Detalle          string
+7                                            1_Devo_Fisicas                                                        Encuentro          string
+8                                            1_Devo_Fisicas                                                Importe (con IGV)         Float64
+9                                            1_Devo_Fisicas                                             Fecha Sap (Devuelto)          string
+10                                           1_Devo_Fisicas                                        Fecha Respuesta Auditoria          string
+11                                           1_Devo_Fisicas                                                      Responsable          string
+12                                           1_Devo_Fisicas                                                           Estado          string
+13                                           1_Devo_Fisicas                                             Nombre Archivo Carta          string
+14                                           1_Devo_Fisicas                                                   Prefactura HIS          string
+15                                           1_Devo_Fisicas                                                     # Pedido HIS          string
+16                                           1_Devo_Fisicas                                                           Moneda          string
+17                                           1_Devo_Fisicas                                                          Empresa          string
+18                                           1_Devo_Fisicas                                          Fecha Envio Aseguradora          string
+19                                           1_Devo_Fisicas                                             Fecha Pago Tesorería          string
+20                                           1_Devo_Fisicas                                           Fecha Cierre Encuentro          string
+21                                           1_Devo_Fisicas                                            Fecha y Hora de Carga          string
+22                                           1_Devo_Fisicas                                             Nombre Archivo Trama          string
+23                                           1_Devo_Fisicas                                                        Condicion          string
+24                                           1_Devo_Fisicas                                         Fecha de Envío AUD. MED.          string
+25                                           1_Devo_Fisicas                                                              OBS          string
+26                                           1_Devo_Fisicas                                                        Fecha_Hoy  datetime64[ns]
+27                                           1_Devo_Fisicas                                                     Tipo_Dev_Reg          string
+28                                           1_Devo_Fisicas                                                          Garante          string
+29                                           1_Devo_Fisicas                                                    Key_Encuentro          string
+30                                           1_Devo_Fisicas                                                   Estado_Cartera          string
+31                                           1_Devo_Fisicas                                                          Estatus          string
+32                                           1_Devo_Fisicas                                                       Fecha_Data  datetime64[ns]
+33                                           1_Devo_Fisicas                                                    Tipo_episodio          string
+34                                           1_Devo_Fisicas                                                       Estado_SAP          string
+35                                           1_Devo_Fisicas                                                       Estado_enc          string
+36                                         2_Devo_Digitales                                                      Aseguradora          string
+37                                         2_Devo_Digitales                                                  Tipo Devolución          string
+38                                         2_Devo_Digitales                                           Detalle de observación          string
+39                                         2_Devo_Digitales                                    Fecha de Recepción de factura  datetime64[ns]
+40                                         2_Devo_Digitales                                       Fecha de Carta de la IAFAS  datetime64[ns]
+41                                         2_Devo_Digitales                                                   Fecha de Carga  datetime64[ns]
+42                                         2_Devo_Digitales                                                          Usuario          string
+43                                         2_Devo_Digitales                                                 Persona asignada          string
+44                                         2_Devo_Digitales                                                        Encuentro          string
+45                                         2_Devo_Digitales                                                             Sede          string
+46                                         2_Devo_Digitales                                                         Sociedad          string
+47                                         2_Devo_Digitales                                                 Tipo de Atención          string
+48                                         2_Devo_Digitales                                                Fecha de Atención  datetime64[ns]
+49                                         2_Devo_Digitales                                                   Datos Paciente          string
+50                                         2_Devo_Digitales                                                          Empresa          string
+51                                         2_Devo_Digitales                                                          Factura          string
+52                                         2_Devo_Digitales                                                      Fecha Fact.  datetime64[ns]
+53                                         2_Devo_Digitales                                                      Observacion          string
+54                                         2_Devo_Digitales                                                Estado SAP Actual          string
+55                                         2_Devo_Digitales                                                     Fecha Estado  datetime64[ns]
+56                                         2_Devo_Digitales                                                    Control Fecha          string
+57                                         2_Devo_Digitales                                                           Moneda          string
+58                                         2_Devo_Digitales                                                Importe (con IGV)         Float64
+59                                         2_Devo_Digitales                                                         Fecha NC  datetime64[ns]
+60                                         2_Devo_Digitales                                               N° Nota de Crédito          string
+61                                         2_Devo_Digitales                                                    Importe de NC         Float64
+62                                         2_Devo_Digitales                                                     Tipo_Dev_Reg          string
+63                                         2_Devo_Digitales                                                          Garante          string
+64                                         2_Devo_Digitales                                                    Key_Encuentro          string
+65                                         2_Devo_Digitales                                                   Estado_Cartera          string
+66                                         2_Devo_Digitales                                                          Estatus          string
+67                                         2_Devo_Digitales                                                       Fecha_Data  datetime64[ns]
+68                                         2_Devo_Digitales                                                    Tipo_episodio          string
+69                                         2_Devo_Digitales                                                       Dias_Trans           Int64
+70                                         2_Devo_Digitales                                                       %Penalidad         Float64
+71                                         2_Devo_Digitales                                                  Dias_Trans_Devo           Int64
+72                                         2_Devo_Digitales                                                  Rango_Dias_Devo          string
+73                                         2_Devo_Digitales                                                         A_MEDICA          string
+74                                         2_Devo_Digitales                                                       Estado_enc          string
+75                                          3_Envio_AMedica                                                    TIPO ATENCIÓN          string
+76                                          3_Envio_AMedica                                                     TIPO FACTURA          string
+77                                          3_Envio_AMedica                                                             SEDE          string
+78                                          3_Envio_AMedica                                                         COMPAÑIA          string
+79                                          3_Envio_AMedica                                               GARANTE HOMOLOGADO          string
+80                                          3_Envio_AMedica                                                   ESTADO PARCIAL          string
+81                                          3_Envio_AMedica                                                       N° FACTURA          string
+82                                          3_Envio_AMedica                                                FECHA DE ATENCIÓN  datetime64[ns]
+83                                          3_Envio_AMedica                                                   DATOS PACIENTE          string
+84                                          3_Envio_AMedica                                                        ENCUENTRO          string
+85                                          3_Envio_AMedica                                                IMPORTE (CON IGV)         Float64
+86                                          3_Envio_AMedica                                                 VALIDACIÓN MONTO          string
+87                                          3_Envio_AMedica                                                      CONTINGENTE          string
+88                                          3_Envio_AMedica                                            FECHA ENVÍO AUDITORIA  datetime64[ns]
+89                                          3_Envio_AMedica                                                        MES ENVÍO          string
+90                                          3_Envio_AMedica                                                     ESTADO FINAL          string
+91                                          3_Envio_AMedica                                              RESPUESTA EN ZENTRA          string
+92                                          3_Envio_AMedica                                       FECHA DE RPTA DE AUDITORIA          string
+93                                          3_Envio_AMedica                                                      OBSERVACION          string
+94                                          3_Envio_AMedica                                                      CONCATENADO          string
+95                                          3_Envio_AMedica                                           VALIDACIÓN DEL ARCHIVO          string
+96                                          3_Envio_AMedica                                                TIPO DE ENCUENTRO          string
+97                                          3_Envio_AMedica                                                 TIPO DE ATENCIÓN          string
+98                                          3_Envio_AMedica                                          TIENE CODIGOS MULTIPLES          string
+99                                          3_Envio_AMedica                                                   MEDICO AUDITOR          string
+100                                         3_Envio_AMedica                               FECHA DE RECEPCIÓN DE EXPENDIENTES  datetime64[ns]
+101                                         3_Envio_AMedica                                     FECHA DE ENVIO  MEDICO AUNA   datetime64[ns]
+102                                         3_Envio_AMedica                                                MEDICO REDIRIGIDO          string
+103                                         3_Envio_AMedica                                             FECHA DE REDIRECCIÓN  datetime64[ns]
+104                                         3_Envio_AMedica                                              TIPO DE ENCUENTRO_1          string
+105                                         3_Envio_AMedica                                                      HC PACIENTE           Int64
+106                                         3_Envio_AMedica                                                 FECHA RESOLUCIÓN  datetime64[ns]
+107                                         3_Envio_AMedica                                                              MES          string
+108                                         3_Envio_AMedica                                                 ESTADO RESPUESTA          string
+109                                         3_Envio_AMedica                                               DÍAS DE RESOLUCIÓN           Int64
+110                                         3_Envio_AMedica                                                       RANGO DÍAS          string
+111                                         3_Envio_AMedica                                                      Rango Monto          string
+112                                         3_Envio_AMedica                                                                A          string
+113                                         3_Envio_AMedica                                                                B          string
+114                                         3_Envio_AMedica                                                                C          string
+115                                         3_Envio_AMedica                                                                D          string
+116                                         3_Envio_AMedica                                                                E          string
+117                                         3_Envio_AMedica                                                                F          string
+118                                         3_Envio_AMedica                                                                G          string
+119                                         3_Envio_AMedica                                                                H          string
+120                                         3_Envio_AMedica                                                                I          string
+121                                         3_Envio_AMedica                                                                J          string
+122                                         3_Envio_AMedica                                                                K          string
+123                                         3_Envio_AMedica                                                                L          string
+124                                         3_Envio_AMedica                                                                M          string
+125                                         3_Envio_AMedica                                                                N          string
+126                                         3_Envio_AMedica                                                                O          string
+127                                         3_Envio_AMedica                                                      PACIFICO RM          string
+128                                         3_Envio_AMedica                                                        COMETARIO          string
+129                                         3_Envio_AMedica                                                     validar data          string
+130                                         3_Envio_AMedica                                                        Fecha_HOY  datetime64[ns]
+131                                         3_Envio_AMedica                                                    Rango_30_fDev          string
+132                                         3_Envio_AMedica                                                    Rango_Importe          string
+133                                         3_Envio_AMedica                                      Tiempo_respuesta_aud_medica           Int64
+134                                         3_Envio_AMedica                                                    Key_Encuentro          string
+135                                         3_Envio_AMedica                                                  Fecha_Devo_IAFA  datetime64[ns]
+136                                         3_Envio_AMedica                                                   GARANTE-FILTRO          string
+137                                         3_Envio_AMedica                                             Rango_fecha_Resuelto          string
+138                                         3_Envio_AMedica                                          Validacion_Estado_Drive          string
+139                                         3_Envio_AMedica                                                         Sociedad          string
+140                                         3_Envio_AMedica                                                    Observaciones          string
+141                                         3_Envio_AMedica                                                Fecha_Data_Cierre  datetime64[ns]
+142                                         3_Envio_AMedica                                                    Fecha_Dev_SAP  datetime64[ns]
+143                                         3_Envio_AMedica                                              Fecha_Dev_SAP_drive  datetime64[ns]
+144                                         3_Envio_AMedica                                      Alerta_Secuencia_Validacion          string
+145                                         3_Envio_AMedica                              Alerta_Secuencia_Validacion - Grupo          string
+146                                         3_Envio_AMedica                                                       Estado_enc          string
+147                                     4_BD_FISICO_DIGITAL                                                    KEY_ENCUENTRO          string
+148                                     4_BD_FISICO_DIGITAL                                                       ENCUENTROS          string
+149                                     4_BD_FISICO_DIGITAL                                                  Importe_con_IGV         Float64
+150                                     4_BD_FISICO_DIGITAL                                                          Garante          string
+151                                     4_BD_FISICO_DIGITAL                                                   Tipo_Encuentro          string
+152                                     4_BD_FISICO_DIGITAL                                                  Tipo_Devolucion          string
+153                                     4_BD_FISICO_DIGITAL                                                             Sede          string
+154                                     4_BD_FISICO_DIGITAL                                                    Tipo_Registro          string
+155                                     4_BD_FISICO_DIGITAL                                               Estatus_Expediente          string
+156                                     4_BD_FISICO_DIGITAL                                                       Estado_SAP          string
+157                                     4_BD_FISICO_DIGITAL                                                       Estado_Enc          string
+158                                     4_BD_FISICO_DIGITAL                                                        Sede_inst          string
+159                                     4_BD_FISICO_DIGITAL                                                   Estado_Cartera          string
+160                                     4_BD_FISICO_DIGITAL                                                          Factura          string
+161                                     4_BD_FISICO_DIGITAL                                                  Fecha_Devo_IAFA  datetime64[ns]
+162                                     4_BD_FISICO_DIGITAL                                              Fecha_Recibido_IAFA          string
+163                                     4_BD_FISICO_DIGITAL                                              Observación/Detalle          string
+164                                     4_BD_FISICO_DIGITAL                                          Observacion_Normalizada          string
+165                                     4_BD_FISICO_DIGITAL                                                Motivo_Homologado          string
+166                                     4_BD_FISICO_DIGITAL                                                      Garante-Hom          string
+167                                     4_BD_FISICO_DIGITAL                                                     Garante - ok          string
+168                                       5_CI_Devoluciones                                                         Sociedad           Int64
+169                                       5_CI_Devoluciones                                                              Key          string
+170                                       5_CI_Devoluciones                                                             Sede          string
+171                                       5_CI_Devoluciones                                                      Institución          string
+172                                       5_CI_Devoluciones                                                       Referencia          string
+173                                       5_CI_Devoluciones                                                           Remesa          string
+174                                       5_CI_Devoluciones                                                        Encuentro          string
+175                                       5_CI_Devoluciones                                                  Nombre Paciente          string
+176                                       5_CI_Devoluciones                                                              DNI          string
+177                                       5_CI_Devoluciones                                                   Nombre Cliente          string
+178                                       5_CI_Devoluciones                                                           Poliza          string
+179                                       5_CI_Devoluciones                                                          Garante          string
+180                                       5_CI_Devoluciones                                               Garante Homologado          string
+181                                       5_CI_Devoluciones                                                   Tipo Encuentro          string
+182                                       5_CI_Devoluciones                                        Tipo Encuentro Homologado          string
+183                                       5_CI_Devoluciones                                                        Mecanismo          string
+184                                       5_CI_Devoluciones                                                             Plan          string
+185                                       5_CI_Devoluciones                                                          Empresa          string
+186                                       5_CI_Devoluciones                                                Fecha de Apertura  datetime64[ns]
+187                                       5_CI_Devoluciones                                                    Fecha de Alta  datetime64[ns]
+188                                       5_CI_Devoluciones                                                            Fecha  datetime64[ns]
+189                                       5_CI_Devoluciones                                         Buckets de Anticuamiento          string
+190                                       5_CI_Devoluciones                                                       Fecha Data  datetime64[ns]
+191                                       5_CI_Devoluciones                                                        Cruce año           Int64
+192                                       5_CI_Devoluciones                                                  Fecha de Cierre  datetime64[ns]
+193                                       5_CI_Devoluciones                                                    Periodo Apert           Int64
+194                                       5_CI_Devoluciones                                                     Periodo Alta           Int64
+195                                       5_CI_Devoluciones                                                            Monto         Float64
+196                                       5_CI_Devoluciones                                                        Monto IGV         Float64
+197                                       5_CI_Devoluciones                                                      Monto Total         Float64
+198                                       5_CI_Devoluciones                                                    Estado Actual          string
+199                                       5_CI_Devoluciones                                                    Fecha Sistema  datetime64[ns]
+200                                       5_CI_Devoluciones                                                 Fecha de Emisión  datetime64[ns]
+201                                       5_CI_Devoluciones                                                   Fecha de Envio  datetime64[ns]
+202                                       5_CI_Devoluciones                                                  Fecha de Estado  datetime64[ns]
+203                                       5_CI_Devoluciones                                                   F.Ult.Recibido  datetime64[ns]
+204                                       5_CI_Devoluciones                                                   F.Ult.Devuelto  datetime64[ns]
+205                                       5_CI_Devoluciones                                              Condiciones de pago          string
+206                                       5_CI_Devoluciones                                                          Usuario          string
+207                                       5_CI_Devoluciones                                                 Porcentaje Abono          string
+208                                       5_CI_Devoluciones                                            Cantidad NC Aplicadas           Int64
+209                                       5_CI_Devoluciones                                             Cantidad NC Fantasma           Int64
+210                                       5_CI_Devoluciones                                                   Monto NC Total           Int64
+211                                       5_CI_Devoluciones                                                     Estado Abono          string
+212                                       5_CI_Devoluciones                                                 Usuario Agrupado          string
+213                                       5_CI_Devoluciones                                        Estado_Actual_Responsable          string
+214                                       5_CI_Devoluciones                                            Estado_Actual_Cartera          string
+215                                       5_CI_Devoluciones                                                      Responsable          string
+216                                       5_CI_Devoluciones                                                       Sub-Estado          string
+217                                       5_CI_Devoluciones                                          Familia Sub-Responsable          string
+218                                       5_CI_Devoluciones                                                             Mesa          string
+219                                       5_CI_Devoluciones                                                       Red - Auna          string
+220                                       5_CI_Devoluciones                                               EJECUTIVO DE TRAMA          string
+221                                       5_CI_Devoluciones                                                     ESTADO TRAMA          string
+222                                       5_CI_Devoluciones                                     MOTIVO RECHAZO / OBSERVACION          string
+223                                       5_CI_Devoluciones                                                        SINIESTRO          string
+224                                       5_CI_Devoluciones                                              ESTADO CONCURRENCIA          string
+225                                       5_CI_Devoluciones                                                        CANT_DIAS          string
+226                                       5_CI_Devoluciones                                                       DIAS EN AM          string
+227                                       5_CI_Devoluciones                                                FECHA DE ENVIO_AM          string
+228                                       5_CI_Devoluciones                                                         FECHA_NC          string
+229                                       5_CI_Devoluciones                                              FECHA DE APROBACION          string
+230                                       5_CI_Devoluciones                                             Rango_dias_trans_dev          string
+231                                       5_CI_Devoluciones                                                    Key_Encuentro          string
+232                                       5_CI_Devoluciones                                                  Tipo_Devolucion          string
+233                                       5_CI_Devoluciones                                                    Tipo_Registro          string
+234                                       5_CI_Devoluciones                                                 Detalle_Devo_Obs          string
+235                                       5_CI_Devoluciones                                                  Fecha_Devo_IAFA  datetime64[ns]
+236                                       5_CI_Devoluciones                                               Rango_Dias_Cosecha          string
+237                                       5_CI_Devoluciones                                                     EST_RECIBIDO          string
+238                                       5_CI_Devoluciones                                                     EST_DEVUELTO          string
+239                                       5_CI_Devoluciones                                                   FECHA_RECIBIDO          string
+240                                       5_CI_Devoluciones                                                   FECHA_DEVUELTO  datetime64[ns]
+241                                       5_CI_Devoluciones                                         DIAS_TRANS_DEV_SAP_DRIVE           Int64
+242                                       5_CI_Devoluciones                                                 ESTADO_DIAS_IAFA          string
+243                                       5_CI_Devoluciones                                              FECHA_DEV_SAP_DRIVE  datetime64[ns]
+244                                       5_CI_Devoluciones                                                       %Penalidad         Float64
+245                                       5_CI_Devoluciones                                                  Dias diferencia           Int64
+246                                       5_CI_Devoluciones                                                 Linea de Factura          string
+247                                       5_CI_Devoluciones                                                  F.Prim.Recibido          string
+248                                       5_CI_Devoluciones                                                  F.Prim.Devuelto          string
+249                                       5_CI_Devoluciones                                  Estado_Actual_Responsable_Final          string
+250                                       5_CI_Devoluciones                                                     Linea Pagada          string
+251                                       5_CI_Devoluciones                                             Garante Homologado 2          string
+252                                       5_CI_Devoluciones                                                    Sub Mecanismo          string
+253                                       5_CI_Devoluciones                                                Monto Pactado CPM          string
+254                                       5_CI_Devoluciones                                                  Monto Final CPM          string
+255                                       5_CI_Devoluciones                                                    Ing Fin Prorr          string
+256                                             Aseguradora                                                          Garante          string
+257  DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02                                                             Date  datetime64[ns]
+258  DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02                                                              Año           Int64
+259  DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02                                                           NroMes           Int64
+260  DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02                                                              Mes          string
+261  DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02                                                     NroTrimestre           Int64
+262  DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02                                                        Trimestre          string
+263  DateTableTemplate_2b4f1874-79d3-4666-b923-7b295f849c02                                                              Día           Int64
+264                                              Dev_medico                                                           Column           Int64
+265                                     Diccionario_Motivos                                                        Prioridad           Int64
+266                                     Diccionario_Motivos                                                     PalabraClave          string
+267                                     Diccionario_Motivos                                                  Tipo_Homologado          string
+268                                     Diccionario_Motivos                                             Categoria_Homologada          string
+269                                     Diccionario_Motivos                                                Motivo_Homologado          string
+270                                            Estatus_Devo                                                          Estatus          string
+271                                           Fecha_Cosecha                                                             Date  datetime64[ns]
+272                                        Fecha_Devolucion                                                             Date  datetime64[ns]
+273     LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745                                                             Date  datetime64[ns]
+274     LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745                                                              Año           Int64
+275     LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745                                                           NroMes           Int64
+276     LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745                                                              Mes          string
+277     LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745                                                     NroTrimestre           Int64
+278     LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745                                                        Trimestre          string
+279     LocalDateTable_070ded4d-93aa-4856-85b7-1ec4de312745                                                              Día           Int64
+280     LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2                                                             Date  datetime64[ns]
+281     LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2                                                              Año           Int64
+282     LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2                                                           NroMes           Int64
+283     LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2                                                              Mes          string
+284     LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2                                                     NroTrimestre           Int64
+285     LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2                                                        Trimestre          string
+286     LocalDateTable_0718be4c-8c53-4e40-989a-99452873bcf2                                                              Día           Int64
+287     LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18                                                             Date  datetime64[ns]
+288     LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18                                                              Año           Int64
+289     LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18                                                           NroMes           Int64
+290     LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18                                                              Mes          string
+291     LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18                                                     NroTrimestre           Int64
+292     LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18                                                        Trimestre          string
+293     LocalDateTable_107e6a33-083c-4ba6-8f26-8733fe8f8b18                                                              Día           Int64
+294     LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50                                                             Date  datetime64[ns]
+295     LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50                                                              Año           Int64
+296     LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50                                                           NroMes           Int64
+297     LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50                                                              Mes          string
+298     LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50                                                     NroTrimestre           Int64
+299     LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50                                                        Trimestre          string
+300     LocalDateTable_139f9b52-17e9-4229-905c-d39de7ac9b50                                                              Día           Int64
+301     LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf                                                             Date  datetime64[ns]
+302     LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf                                                              Año           Int64
+303     LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf                                                           NroMes           Int64
+304     LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf                                                              Mes          string
+305     LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf                                                     NroTrimestre           Int64
+306     LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf                                                        Trimestre          string
+307     LocalDateTable_15ff0916-7f59-4dc4-acef-5635dd81afbf                                                              Día           Int64
+308     LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1                                                             Date  datetime64[ns]
+309     LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1                                                              Año           Int64
+310     LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1                                                           NroMes           Int64
+311     LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1                                                              Mes          string
+312     LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1                                                     NroTrimestre           Int64
+313     LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1                                                        Trimestre          string
+314     LocalDateTable_16f1f2ce-a468-429d-b4a2-1ec5ebe198a1                                                              Día           Int64
+315     LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5                                                             Date  datetime64[ns]
+316     LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5                                                              Año           Int64
+317     LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5                                                           NroMes           Int64
+318     LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5                                                              Mes          string
+319     LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5                                                     NroTrimestre           Int64
+320     LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5                                                        Trimestre          string
+321     LocalDateTable_1dfcb0bb-ebb6-48be-881c-539dbb0bf7c5                                                              Día           Int64
+322     LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b                                                             Date  datetime64[ns]
+323     LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b                                                              Año           Int64
+324     LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b                                                           NroMes           Int64
+325     LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b                                                              Mes          string
+326     LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b                                                     NroTrimestre           Int64
+327     LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b                                                        Trimestre          string
+328     LocalDateTable_210cff80-73f6-4de1-b2bd-52f368c88b0b                                                              Día           Int64
+329     LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c                                                             Date  datetime64[ns]
+330     LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c                                                              Año           Int64
+331     LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c                                                           NroMes           Int64
+332     LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c                                                              Mes          string
+333     LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c                                                     NroTrimestre           Int64
+334     LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c                                                        Trimestre          string
+335     LocalDateTable_21d42505-8684-4f52-a32c-86ce5d3e1c2c                                                              Día           Int64
+336     LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b                                                             Date  datetime64[ns]
+337     LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b                                                              Año           Int64
+338     LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b                                                           NroMes           Int64
+339     LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b                                                              Mes          string
+340     LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b                                                     NroTrimestre           Int64
+341     LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b                                                        Trimestre          string
+342     LocalDateTable_22fc3761-afdd-411e-95e2-f003edb1aa7b                                                              Día           Int64
+343     LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f                                                             Date  datetime64[ns]
+344     LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f                                                              Año           Int64
+345     LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f                                                           NroMes           Int64
+346     LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f                                                              Mes          string
+347     LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f                                                     NroTrimestre           Int64
+348     LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f                                                        Trimestre          string
+349     LocalDateTable_23de4af6-ee8a-438c-a2b5-4542f8228c7f                                                              Día           Int64
+350     LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1                                                             Date  datetime64[ns]
+351     LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1                                                              Año           Int64
+352     LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1                                                           NroMes           Int64
+353     LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1                                                              Mes          string
+354     LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1                                                     NroTrimestre           Int64
+355     LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1                                                        Trimestre          string
+356     LocalDateTable_309a34be-0685-4007-8394-557b52c6a0f1                                                              Día           Int64
+357     LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007                                                             Date  datetime64[ns]
+358     LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007                                                              Año           Int64
+359     LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007                                                           NroMes           Int64
+360     LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007                                                              Mes          string
+361     LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007                                                     NroTrimestre           Int64
+362     LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007                                                        Trimestre          string
+363     LocalDateTable_3d83d3e5-0d22-4d53-ba1a-03c0f1004007                                                              Día           Int64
+364     LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430                                                             Date  datetime64[ns]
+365     LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430                                                              Año           Int64
+366     LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430                                                           NroMes           Int64
+367     LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430                                                              Mes          string
+368     LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430                                                     NroTrimestre           Int64
+369     LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430                                                        Trimestre          string
+370     LocalDateTable_499133d5-a182-4fe3-8acb-31a23fc03430                                                              Día           Int64
+371     LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d                                                             Date  datetime64[ns]
+372     LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d                                                              Año           Int64
+373     LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d                                                           NroMes           Int64
+374     LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d                                                              Mes          string
+375     LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d                                                     NroTrimestre           Int64
+376     LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d                                                        Trimestre          string
+377     LocalDateTable_5725561a-41c6-45da-b7b1-106bdf1cee1d                                                              Día           Int64
+378     LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e                                                             Date  datetime64[ns]
+379     LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e                                                              Año           Int64
+380     LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e                                                           NroMes           Int64
+381     LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e                                                              Mes          string
+382     LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e                                                     NroTrimestre           Int64
+383     LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e                                                        Trimestre          string
+384     LocalDateTable_5d93f4b5-3ba7-4ce1-98e9-ae6179f7032e                                                              Día           Int64
+385     LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819                                                             Date  datetime64[ns]
+386     LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819                                                              Año           Int64
+387     LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819                                                           NroMes           Int64
+388     LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819                                                              Mes          string
+389     LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819                                                     NroTrimestre           Int64
+390     LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819                                                        Trimestre          string
+391     LocalDateTable_5deea194-1c9b-4928-ac3a-3f9b38bcf819                                                              Día           Int64
+392     LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43                                                             Date  datetime64[ns]
+393     LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43                                                              Año           Int64
+394     LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43                                                           NroMes           Int64
+395     LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43                                                              Mes          string
+396     LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43                                                     NroTrimestre           Int64
+397     LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43                                                        Trimestre          string
+398     LocalDateTable_5e5f8be0-6f8d-4659-837a-46bff8ac0e43                                                              Día           Int64
+399     LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf                                                             Date  datetime64[ns]
+400     LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf                                                              Año           Int64
+401     LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf                                                           NroMes           Int64
+402     LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf                                                              Mes          string
+403     LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf                                                     NroTrimestre           Int64
+404     LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf                                                        Trimestre          string
+405     LocalDateTable_5ebf69f0-fee9-4b08-9815-d1703f317ddf                                                              Día           Int64
+406     LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c                                                             Date  datetime64[ns]
+407     LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c                                                              Año           Int64
+408     LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c                                                           NroMes           Int64
+409     LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c                                                              Mes          string
+410     LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c                                                     NroTrimestre           Int64
+411     LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c                                                        Trimestre          string
+412     LocalDateTable_618c55d8-a1c5-4347-808a-11446aecfa5c                                                              Día           Int64
+413     LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0                                                             Date  datetime64[ns]
+414     LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0                                                              Año           Int64
+415     LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0                                                           NroMes           Int64
+416     LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0                                                              Mes          string
+417     LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0                                                     NroTrimestre           Int64
+418     LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0                                                        Trimestre          string
+419     LocalDateTable_6d6ea278-db55-4648-8394-6008b09eb1e0                                                              Día           Int64
+420     LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8                                                             Date  datetime64[ns]
+421     LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8                                                              Año           Int64
+422     LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8                                                           NroMes           Int64
+423     LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8                                                              Mes          string
+424     LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8                                                     NroTrimestre           Int64
+425     LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8                                                        Trimestre          string
+426     LocalDateTable_6eeae38b-77a2-4f82-8402-a432b09eead8                                                              Día           Int64
+427     LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58                                                             Date  datetime64[ns]
+428     LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58                                                              Año           Int64
+429     LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58                                                           NroMes           Int64
+430     LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58                                                              Mes          string
+431     LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58                                                     NroTrimestre           Int64
+432     LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58                                                        Trimestre          string
+433     LocalDateTable_712f2cea-3e0f-44f7-8f72-f39ee6cddd58                                                              Día           Int64
+434     LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b                                                             Date  datetime64[ns]
+435     LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b                                                              Año           Int64
+436     LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b                                                           NroMes           Int64
+437     LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b                                                              Mes          string
+438     LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b                                                     NroTrimestre           Int64
+439     LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b                                                        Trimestre          string
+440     LocalDateTable_7a624d7c-20c9-4e03-88d7-0c951145942b                                                              Día           Int64
+441     LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd                                                             Date  datetime64[ns]
+442     LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd                                                              Año           Int64
+443     LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd                                                           NroMes           Int64
+444     LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd                                                              Mes          string
+445     LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd                                                     NroTrimestre           Int64
+446     LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd                                                        Trimestre          string
+447     LocalDateTable_7e25280a-dac4-4d57-8504-047e60fd7dbd                                                              Día           Int64
+448     LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0                                                             Date  datetime64[ns]
+449     LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0                                                              Año           Int64
+450     LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0                                                           NroMes           Int64
+451     LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0                                                              Mes          string
+452     LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0                                                     NroTrimestre           Int64
+453     LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0                                                        Trimestre          string
+454     LocalDateTable_8e7d695a-7251-4a33-88bf-c671733411c0                                                              Día           Int64
+455     LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1                                                             Date  datetime64[ns]
+456     LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1                                                              Año           Int64
+457     LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1                                                           NroMes           Int64
+458     LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1                                                              Mes          string
+459     LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1                                                     NroTrimestre           Int64
+460     LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1                                                        Trimestre          string
+461     LocalDateTable_94961883-b1bc-480c-9361-8a91edbe62c1                                                              Día           Int64
+462     LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177                                                             Date  datetime64[ns]
+463     LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177                                                              Año           Int64
+464     LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177                                                           NroMes           Int64
+465     LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177                                                              Mes          string
+466     LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177                                                     NroTrimestre           Int64
+467     LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177                                                        Trimestre          string
+468     LocalDateTable_a69d14f4-88c5-433f-9338-4e6d9490a177                                                              Día           Int64
+469     LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6                                                             Date  datetime64[ns]
+470     LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6                                                              Año           Int64
+471     LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6                                                           NroMes           Int64
+472     LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6                                                              Mes          string
+473     LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6                                                     NroTrimestre           Int64
+474     LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6                                                        Trimestre          string
+475     LocalDateTable_a998b2e6-4c6a-49a1-b72d-e9203c4407c6                                                              Día           Int64
+476     LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879                                                             Date  datetime64[ns]
+477     LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879                                                              Año           Int64
+478     LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879                                                           NroMes           Int64
+479     LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879                                                              Mes          string
+480     LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879                                                     NroTrimestre           Int64
+481     LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879                                                        Trimestre          string
+482     LocalDateTable_b18f43dd-b6c5-4000-8687-0ddd97a60879                                                              Día           Int64
+483     LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7                                                             Date  datetime64[ns]
+484     LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7                                                              Año           Int64
+485     LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7                                                           NroMes           Int64
+486     LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7                                                              Mes          string
+487     LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7                                                     NroTrimestre           Int64
+488     LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7                                                        Trimestre          string
+489     LocalDateTable_b20fa8c8-6429-4777-8c5d-9551e7abb8c7                                                              Día           Int64
+490     LocalDateTable_bb56a072-def3-4763-8165-3b072f657331                                                             Date  datetime64[ns]
+491     LocalDateTable_bb56a072-def3-4763-8165-3b072f657331                                                              Año           Int64
+492     LocalDateTable_bb56a072-def3-4763-8165-3b072f657331                                                           NroMes           Int64
+493     LocalDateTable_bb56a072-def3-4763-8165-3b072f657331                                                              Mes          string
+494     LocalDateTable_bb56a072-def3-4763-8165-3b072f657331                                                     NroTrimestre           Int64
+495     LocalDateTable_bb56a072-def3-4763-8165-3b072f657331                                                        Trimestre          string
+496     LocalDateTable_bb56a072-def3-4763-8165-3b072f657331                                                              Día           Int64
+497     LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc                                                             Date  datetime64[ns]
+498     LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc                                                              Año           Int64
+499     LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc                                                           NroMes           Int64
+500     LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc                                                              Mes          string
+501     LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc                                                     NroTrimestre           Int64
+502     LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc                                                        Trimestre          string
+503     LocalDateTable_bdca8ef0-fca9-4f11-ab3d-e9b7984625bc                                                              Día           Int64
+504     LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c                                                             Date  datetime64[ns]
+505     LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c                                                              Año           Int64
+506     LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c                                                           NroMes           Int64
+507     LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c                                                              Mes          string
+508     LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c                                                     NroTrimestre           Int64
+509     LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c                                                        Trimestre          string
+510     LocalDateTable_ce16f447-4c72-4913-9772-1ba26e39c52c                                                              Día           Int64
+511     LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289                                                             Date  datetime64[ns]
+512     LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289                                                              Año           Int64
+513     LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289                                                           NroMes           Int64
+514     LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289                                                              Mes          string
+515     LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289                                                     NroTrimestre           Int64
+516     LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289                                                        Trimestre          string
+517     LocalDateTable_d03a70e7-1a25-49c6-94d8-2ec8e1d60289                                                              Día           Int64
+518     LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57                                                             Date  datetime64[ns]
+519     LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57                                                              Año           Int64
+520     LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57                                                           NroMes           Int64
+521     LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57                                                              Mes          string
+522     LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57                                                     NroTrimestre           Int64
+523     LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57                                                        Trimestre          string
+524     LocalDateTable_e4d1d0e3-c228-439d-8e6a-b02b607c5d57                                                              Día           Int64
+525     LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e                                                             Date  datetime64[ns]
+526     LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e                                                              Año           Int64
+527     LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e                                                           NroMes           Int64
+528     LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e                                                              Mes          string
+529     LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e                                                     NroTrimestre           Int64
+530     LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e                                                        Trimestre          string
+531     LocalDateTable_e9a8206a-aa32-4aa2-b015-51dc7545221e                                                              Día           Int64
+532     LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043                                                             Date  datetime64[ns]
+533     LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043                                                              Año           Int64
+534     LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043                                                           NroMes           Int64
+535     LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043                                                              Mes          string
+536     LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043                                                     NroTrimestre           Int64
+537     LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043                                                        Trimestre          string
+538     LocalDateTable_fb51478b-7892-476d-9aae-303c973c0043                                                              Día           Int64
+539     LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b                                                             Date  datetime64[ns]
+540     LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b                                                              Año           Int64
+541     LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b                                                           NroMes           Int64
+542     LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b                                                              Mes          string
+543     LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b                                                     NroTrimestre           Int64
+544     LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b                                                        Trimestre          string
+545     LocalDateTable_fbcfeb2c-f4e1-4801-847c-38998dc2fa8b                                                              Día           Int64
+546                                                  Med_CI                                                           Column           Int64
+547                                        Sede_Institucion                                                 Sede_Institucion          string
+548                                        Tabla_encuentros                                                    KEY_ENCUENTRO          string
+549                                        Tabla_encuentros                                                       ENCUENTROS          string
+550                                        Tabla_encuentros                                                      Nro_Factura          string
+551                                         Tipo_Devolucion                                                  Tipo_Devolucion          string
+552                                          Tipo_Encuentro                                                    Tipo_episodio          string
+553                                           Tipo_Registro                                                    Tipo_Registro          string
+554                                      data_encuentros_ci                                                      key_soc_ref          string
+555                                      data_encuentros_ci                                                         sociedad          string
+556                                      data_encuentros_ci                                                       referencia          string
+557                                      data_encuentros_ci                                                        encuentro          string
+558                                      data_encuentros_ci                                                     est_recibido          string
+559                                      data_encuentros_ci                                                     est_devuelto          string
+560                                      data_encuentros_ci                                                  fecha__recibido          string
+561                                      data_encuentros_ci                                                   fecha_devuelto          string
+562                                      data_encuentros_ci                                                              KEY          string
+563                                    data_encuentros_devo                                                        encuentro          string
+564                                    data_encuentros_devo                                                   fecha_apertura  datetime64[ns]
+565                                    data_encuentros_devo                                                       fecha_alta  datetime64[ns]
+566                                    data_encuentros_devo                                                       Fecha_Data  datetime64[ns]
+567                                    data_encuentros_devo                                               tipo_episodio_desc          string
+568                                    data_encuentros_devo                                                      nro_factura          string
+569                                    data_encuentros_devo                                                       estado_sap          string
+570                                    data_encuentros_devo                                               fecha_hora_sistema  datetime64[ns]
+571                                    data_encuentros_devo                                            key_factura_encuentro          string
+572                                    data_encuentros_devo                                             importe_neto_factura         Float64

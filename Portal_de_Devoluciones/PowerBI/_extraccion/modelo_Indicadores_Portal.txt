@@ -1,0 +1,1100 @@
+TABLES ['DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004', 'LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde', 'LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37', 'LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc', 'LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0', 'LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130', 'LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31', 'LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b', 'LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283', 'LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d', 'LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f', 'LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e', 'LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190', 'LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5', 'LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52', 'LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc', 'LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3', 'LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe', 'LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0', '_Medidas', 'dim_aseguradora', 'dim_canal', 'dim_estado_flujo', 'dim_estado_sap', 'dim_fecha', 'dim_observacion', 'dim_sede', 'dim_sede_omni', 'dim_tipo_atencion', 'dim_tipo_devolucion', 'dim_usuario', 'fact_carta', 'fact_caso_devolucion', 'fact_caso_evento', 'fact_factura_draft']
+
+## RELATIONSHIPS
+           FromTableName        FromColumnName          ToTableName          ToColumnName  IsActive Cardinality CrossFilteringBehavior  FromKeyCount ToKeyCount  RelyOnReferentialIntegrity
+0   fact_caso_devolucion      current_state_id     dim_estado_flujo             id_estado         1         M:1                 Single            11       None                           0
+1   fact_caso_devolucion        id_reason_type  dim_tipo_devolucion        id_reason_type         1         M:1                 Single             5       None                           0
+2   fact_caso_devolucion  id_insurance_company      dim_aseguradora  id_insurance_company         1         M:1                 Single            14       None                           0
+3   fact_caso_devolucion               id_site             dim_sede               id_site         1         M:1                 Single            10       None                           0
+4   fact_caso_devolucion          id_sede_omni        dim_sede_omni          id_sede_omni         1         M:1                 Single            16       None                           0
+5   fact_caso_devolucion   id_usuario_asignado          dim_usuario            id_usuario         1         M:1                 Single            29       None                           0
+6   fact_caso_devolucion          codigo_canal            dim_canal          codigo_canal         1         M:1                 Single             5       None                           0
+7   fact_caso_devolucion    codigo_observacion      dim_observacion           observacion         1         M:1                 Single             7       None                           0
+8   fact_caso_devolucion         tipo_atencion    dim_tipo_atencion         tipo_atencion         1         M:1                 Single             7       None                           0
+9   fact_caso_devolucion            estado_sap       dim_estado_sap            estado_sap         1         M:1                 Single             8       None                           0
+10  fact_caso_devolucion      fecha_devolucion            dim_fecha                 fecha         1         M:1                 Single           261       None                           0
+11      fact_caso_evento           to_state_id     dim_estado_flujo             id_estado         1         M:1                 Single             9       None                           0
+12      fact_caso_evento            id_usuario          dim_usuario            id_usuario         1         M:1                 Single            29       None                           0
+13      fact_caso_evento      fecha_devolucion            dim_fecha                 fecha         1         M:1                 Single           110       None                           0
+14            fact_carta          codigo_canal            dim_canal          codigo_canal         1         M:1                 Single             5       None                           0
+15            fact_carta  id_insurance_company      dim_aseguradora  id_insurance_company         1         M:1                 Single            15       None                           0
+16            fact_carta      fecha_devolucion            dim_fecha                 fecha         1         M:1                 Single           266       None                           0
+17    fact_factura_draft               id_site             dim_sede               id_site         1         M:1                 Single            10       None                           0
+18    fact_factura_draft  id_insurance_company      dim_aseguradora  id_insurance_company         1         M:1                 Single            15       None                           0
+19    fact_factura_draft        id_reason_type  dim_tipo_devolucion        id_reason_type         1         M:1                 Single             5       None                           0
+20    fact_factura_draft      fecha_devolucion            dim_fecha                 fecha         1         M:1                 Single           252       None                           0
+
+## MEASURES
+--- [_Medidas] Casos (folder=1. Casos)
+CALCULATE ( COUNTROWS ( fact_caso_devolucion ), fact_caso_devolucion[es_activo] = TRUE () )
+
+--- [_Medidas] Facturas distintas (folder=1. Casos)
+CALCULATE ( DISTINCTCOUNT ( fact_caso_devolucion[id_invoice] ), fact_caso_devolucion[es_activo] = TRUE () )
+
+--- [_Medidas] Monto (folder=1. Casos)
+CALCULATE ( SUM ( fact_caso_devolucion[monto] ), fact_caso_devolucion[es_activo] = TRUE () )
+
+
+--- [_Medidas] Completadas (folder=2. Gestión)
+CALCULATE ( [Casos], fact_caso_devolucion[es_completado] = TRUE () )
+
+
+--- [_Medidas] Pendientes (folder=2. Gestión)
+CALCULATE ( [Casos], dim_estado_flujo[segmento] IN { "Pendiente", "En curso" } )
+
+
+--- [_Medidas] % Cumplimiento (folder=2. Gestión)
+DIVIDE ( [Completadas], [Casos] )
+
+
+--- [_Medidas] Base adherencia (folder=2. Gestión)
+CALCULATE ( [Casos], fact_caso_devolucion[es_base_adherencia] = TRUE () )
+
+
+--- [_Medidas] Gestionadas (folder=2. Gestión)
+CALCULATE ( [Base adherencia], fact_caso_devolucion[es_gestionado] = TRUE () )
+
+
+--- [_Medidas] % Adherencia (folder=2. Gestión)
+DIVIDE ( [Gestionadas], [Base adherencia] )
+
+
+--- [_Medidas] Días promedio de gestión (folder=2. Gestión)
+CALCULATE ( AVERAGE ( fact_caso_devolucion[dias_gestion] ), fact_caso_devolucion[es_activo] = TRUE (), NOT ISBLANK ( fact_caso_devolucion[ts_completado] ) )
+
+
+--- [_Medidas] Mediana de gestión (folder=2. Gestión)
+CALCULATE ( MEDIAN ( fact_caso_devolucion[dias_gestion] ), fact_caso_devolucion[es_activo] = TRUE (), NOT ISBLANK ( fact_caso_devolucion[ts_completado] ) )
+
+
+--- [_Medidas] Cartas (folder=3. Cartas y errores)
+COUNTROWS ( fact_carta )
+
+
+--- [_Medidas] Cartas con error (folder=3. Cartas y errores)
+CALCULATE ( COUNTROWS ( fact_carta ), fact_carta[es_error] = TRUE () )
+
+
+--- [_Medidas] Facturas con error (únicas) (folder=3. Cartas y errores)
+CALCULATE ( COUNTROWS ( fact_factura_draft ), fact_factura_draft[solo_error] = TRUE (), fact_factura_draft[es_primera_aparicion_numero] = TRUE () )
+
+
+--- [_Medidas] Facturas con error sin número (folder=3. Cartas y errores)
+CALCULATE ( COUNTROWS ( fact_factura_draft ), fact_factura_draft[solo_error] = TRUE (), fact_factura_draft[sin_numero_factura] = TRUE () )
+
+
+--- [_Medidas] Importe facturas con error (folder=3. Cartas y errores)
+CALCULATE ( SUM ( fact_factura_draft[monto] ), fact_factura_draft[solo_error] = TRUE (), fact_factura_draft[es_primera_aparicion_numero] = TRUE (), fact_factura_draft[existe_en_invoices] = TRUE () )
+
+
+--- [_Medidas] Facturas con error sin importe (folder=3. Cartas y errores)
+CALCULATE ( COUNTROWS ( fact_factura_draft ), fact_factura_draft[solo_error] = TRUE (), fact_factura_draft[es_primera_aparicion_numero] = TRUE (), fact_factura_draft[tiene_importe] = FALSE () )
+
+
+--- [_Medidas] Asignaciones (folder=4. Ejecutivos)
+CALCULATE ( COUNTROWS ( fact_caso_evento ), fact_caso_evento[es_asignacion] = TRUE (), fact_caso_evento[es_activo_caso] = TRUE () )
+
+
+--- [_Medidas] Reasignaciones (folder=4. Ejecutivos)
+CALCULATE ( [Asignaciones], fact_caso_evento[es_reasignacion] = TRUE () )
+
+
+--- [_Medidas] Completadas del ejecutivo (folder=4. Ejecutivos)
+CALCULATE ( [Asignaciones], fact_caso_evento[es_asignacion_vigente] = TRUE (), fact_caso_evento[segmento_caso] = "Completada" )
+
+
+--- [_Medidas] % Productividad (folder=4. Ejecutivos)
+DIVIDE ( [Completadas del ejecutivo], [Asignaciones] )
+
+
+--- [_Medidas] Usuarios sin match (folder=4. Ejecutivos)
+CALCULATE ( DISTINCTCOUNT ( fact_caso_evento[user_name_norm] ), fact_caso_evento[usuario_sin_match] = TRUE () )
+
+
+--- [_Medidas] Ranking por monto (folder=1. Casos)
+
+IF (
+    ISINSCOPE ( dim_aseguradora[aseguradora] ) && NOT ISBLANK ( [Casos] ),
+    RANKX ( ALLSELECTED ( dim_aseguradora[aseguradora] ), [Monto], , DESC, DENSE )
+)
+
+
+--- [_Medidas] Ranking por casos (folder=1. Casos)
+
+IF (
+    ISINSCOPE ( dim_aseguradora[aseguradora] ) && NOT ISBLANK ( [Casos] ),
+    RANKX ( ALLSELECTED ( dim_aseguradora[aseguradora] ), [Casos], , DESC, DENSE )
+)
+
+
+--- [_Medidas] Monto completadas (folder=2. Gestión)
+CALCULATE ( [Monto], fact_caso_devolucion[es_completado] = TRUE () )
+
+
+--- [_Medidas] Monto pendientes (folder=2. Gestión)
+CALCULATE ( [Monto], dim_estado_flujo[segmento] IN { "Pendiente", "En curso" } )
+
+
+--- [_Medidas] Casos abiertos (folder=2. Gestión)
+
+VAR Corte = EOMONTH ( MAX ( dim_fecha[fecha] ), 0 ) + 1
+RETURN
+    CALCULATE (
+        [Casos],
+        REMOVEFILTERS ( dim_fecha ),
+        NOT ISBLANK ( fact_caso_devolucion[ts_devolucion] ) && fact_caso_devolucion[ts_devolucion] < Corte,
+        ISBLANK ( fact_caso_devolucion[ts_completado] ) || fact_caso_devolucion[ts_completado] >= Corte
+    )
+
+
+--- [_Medidas] Abiertos en curso (folder=2. Gestión)
+
+VAR Corte = EOMONTH ( MAX ( dim_fecha[fecha] ), 0 ) + 1
+RETURN
+    CALCULATE (
+        [Casos abiertos],
+        NOT ISBLANK ( fact_caso_devolucion[ts_inicio] ) && fact_caso_devolucion[ts_inicio] < Corte
+    )
+
+
+--- [_Medidas] Abiertos pendientes (folder=2. Gestión)
+
+VAR Corte = EOMONTH ( MAX ( dim_fecha[fecha] ), 0 ) + 1
+RETURN
+    CALCULATE (
+        [Casos abiertos],
+        ISBLANK ( fact_caso_devolucion[ts_inicio] ) || fact_caso_devolucion[ts_inicio] >= Corte,
+        NOT ISBLANK ( fact_caso_devolucion[ts_asignado] ) && fact_caso_devolucion[ts_asignado] < Corte
+    )
+
+
+--- [_Medidas] Abiertos sin asignar (folder=2. Gestión)
+[Casos abiertos] - [Abiertos en curso] - [Abiertos pendientes]
+
+
+--- [_Medidas] Monto asignadas (folder=4. Ejecutivos)
+CALCULATE ( SUM ( fact_caso_evento[monto] ), fact_caso_evento[es_asignacion] = TRUE (), fact_caso_evento[es_activo_caso] = TRUE () )
+
+
+--- [_Medidas] Pendientes del ejecutivo (folder=4. Ejecutivos)
+CALCULATE ( [Asignaciones], fact_caso_evento[es_asignacion_vigente] = TRUE (), fact_caso_evento[segmento_caso] = "Pendiente" )
+
+
+--- [_Medidas] Monto pendientes del ejecutivo (folder=4. Ejecutivos)
+CALCULATE ( [Monto asignadas], fact_caso_evento[es_asignacion_vigente] = TRUE (), fact_caso_evento[segmento_caso] = "Pendiente" )
+
+
+--- [_Medidas] En curso del ejecutivo (folder=4. Ejecutivos)
+CALCULATE ( [Asignaciones], fact_caso_evento[es_asignacion_vigente] = TRUE (), fact_caso_evento[segmento_caso] = "En curso" )
+
+
+--- [_Medidas] Monto en curso del ejecutivo (folder=4. Ejecutivos)
+CALCULATE ( [Monto asignadas], fact_caso_evento[es_asignacion_vigente] = TRUE (), fact_caso_evento[segmento_caso] = "En curso" )
+
+
+--- [_Medidas] Monto completadas del ejecutivo (folder=4. Ejecutivos)
+CALCULATE ( [Monto asignadas], fact_caso_evento[es_asignacion_vigente] = TRUE (), fact_caso_evento[segmento_caso] = "Completada" )
+
+
+--- [_Medidas] % Avance (folder=4. Ejecutivos)
+DIVIDE ( [En curso del ejecutivo] + [Completadas del ejecutivo], [Asignaciones] )
+
+
+--- [_Medidas] Ejecutivos con asignaciones (folder=4. Ejecutivos)
+CALCULATE ( DISTINCTCOUNT ( fact_caso_evento[user_name_norm] ), fact_caso_evento[es_asignacion] = TRUE (), fact_caso_evento[es_activo_caso] = TRUE () )
+
+
+--- [_Medidas] Cartas activas (folder=3. Cartas y errores)
+CALCULATE ( [Cartas], fact_carta[es_activa] = TRUE () )
+
+
+--- [_Medidas] Cartas procesadas (folder=3. Cartas y errores)
+CALCULATE ( [Cartas], fact_carta[es_exitosa] = TRUE () )
+
+
+--- [_Medidas] Cartas procesadas con casos (folder=3. Cartas y errores)
+CALCULATE ( [Cartas], fact_carta[es_exitosa] = TRUE (), fact_carta[tiene_casos] = TRUE () )
+
+
+--- [_Medidas] Facturas procesadas (folder=3. Cartas y errores)
+CALCULATE ( DISTINCTCOUNT ( fact_caso_devolucion[id_invoice] ), fact_caso_devolucion[tiene_datos_omni] = TRUE () )
+
+
+--- [_Medidas] Importe facturas procesadas (folder=3. Cartas y errores)
+
+CALCULATE (
+    SUMX ( VALUES ( fact_caso_devolucion[id_invoice] ), CALCULATE ( MAX ( fact_caso_devolucion[monto] ) ) ),
+    fact_caso_devolucion[tiene_datos_omni] = TRUE ()
+)
+
+
+--- [_Medidas] Fecha de corte (folder=nan)
+CALCULATE ( MAX ( fact_caso_devolucion[fecha_corte] ), REMOVEFILTERS () )
+
+
+--- [_Medidas] Monto real (folder=1. Casos)
+CALCULATE ( [Monto], fact_caso_devolucion[estado_sap] = "DEVUELTO" )
+
+
+
+
+## CALC COLUMNS
+--- [DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004].Year
+YEAR([Date])
+
+--- [DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004].MonthNo
+MONTH([Date])
+
+--- [DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004].Month
+FORMAT([Date], "MMMM")
+
+--- [DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004].Quarter
+"Qtr " & [QuarterNo]
+
+--- [DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004].Day
+DAY([Date])
+
+--- [LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0].Year
+YEAR([Date])
+
+--- [LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0].Day
+DAY([Date])
+
+--- [LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5].Year
+YEAR([Date])
+
+--- [LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5].Day
+DAY([Date])
+
+--- [LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190].Year
+YEAR([Date])
+
+--- [LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190].Day
+DAY([Date])
+
+--- [LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe].Year
+YEAR([Date])
+
+--- [LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe].Day
+DAY([Date])
+
+--- [LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc].Year
+YEAR([Date])
+
+--- [LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc].Day
+DAY([Date])
+
+--- [LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f].Year
+YEAR([Date])
+
+--- [LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f].Day
+DAY([Date])
+
+--- [LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d].Year
+YEAR([Date])
+
+--- [LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d].Day
+DAY([Date])
+
+--- [LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e].Year
+YEAR([Date])
+
+--- [LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e].Day
+DAY([Date])
+
+--- [LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52].Year
+YEAR([Date])
+
+--- [LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52].Day
+DAY([Date])
+
+--- [LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0].Year
+YEAR([Date])
+
+--- [LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0].Day
+DAY([Date])
+
+--- [LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31].Year
+YEAR([Date])
+
+--- [LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31].Day
+DAY([Date])
+
+--- [LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc].Year
+YEAR([Date])
+
+--- [LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc].Day
+DAY([Date])
+
+--- [LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130].Year
+YEAR([Date])
+
+--- [LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130].Day
+DAY([Date])
+
+--- [LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde].Year
+YEAR([Date])
+
+--- [LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde].Day
+DAY([Date])
+
+--- [LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283].Year
+YEAR([Date])
+
+--- [LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283].Day
+DAY([Date])
+
+--- [LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3].Year
+YEAR([Date])
+
+--- [LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3].Day
+DAY([Date])
+
+--- [LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37].Year
+YEAR([Date])
+
+--- [LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37].Day
+DAY([Date])
+
+--- [LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b].Year
+YEAR([Date])
+
+--- [LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b].MonthNo
+MONTH([Date])
+
+--- [LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b].Month
+FORMAT([Date], "MMMM")
+
+--- [LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b].QuarterNo
+INT(([MonthNo] + 2) / 3)
+
+--- [LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b].Quarter
+"Qtr " & [QuarterNo]
+
+--- [LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b].Day
+DAY([Date])
+
+--- [fact_caso_devolucion].Control de fecha
+
+SWITCH (
+    TRUE (),
+    ISBLANK ( fact_caso_devolucion[fuera_de_fecha] ), "(sin dato)",
+    fact_caso_devolucion[fuera_de_fecha], "Fuera de fecha",
+    "Dentro de fecha"
+)
+
+
+
+## CALC TABLES
+--- DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004
+Calendar(Date(2015,1,1), Date(2015,1,1))
+
+--- LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0
+Calendar(Date(Year(MIN('fact_carta'[ts_carta])), 1, 1), Date(Year(MAX('fact_carta'[ts_carta])), 12, 31))
+
+--- LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5
+Calendar(Date(Year(MIN('fact_caso_devolucion'[fecha_baja])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[fecha_baja])), 12, 31))
+
+--- LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190
+Calendar(Date(Year(MIN('fact_caso_devolucion'[ts_caso])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[ts_caso])), 12, 31))
+
+--- LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe
+Calendar(Date(Year(MIN('fact_caso_devolucion'[fecha_caso])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[fecha_caso])), 12, 31))
+
+--- LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc
+Calendar(Date(Year(MIN('fact_caso_devolucion'[ts_devolucion])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[ts_devolucion])), 12, 31))
+
+--- LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f
+Calendar(Date(Year(MIN('fact_caso_devolucion'[fecha_asignacion])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[fecha_asignacion])), 12, 31))
+
+--- LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d
+Calendar(Date(Year(MIN('fact_caso_devolucion'[fecha_recepcion_factura])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[fecha_recepcion_factura])), 12, 31))
+
+--- LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e
+Calendar(Date(Year(MIN('fact_caso_devolucion'[fecha_carta])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[fecha_carta])), 12, 31))
+
+--- LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52
+Calendar(Date(Year(MIN('fact_caso_devolucion'[fecha_apertura])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[fecha_apertura])), 12, 31))
+
+--- LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0
+Calendar(Date(Year(MIN('fact_caso_devolucion'[fecha_cierre])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[fecha_cierre])), 12, 31))
+
+--- LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31
+Calendar(Date(Year(MIN('fact_caso_devolucion'[fecha_ref_apertura])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[fecha_ref_apertura])), 12, 31))
+
+--- LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc
+Calendar(Date(Year(MIN('fact_caso_devolucion'[ts_asignado])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[ts_asignado])), 12, 31))
+
+--- LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130
+Calendar(Date(Year(MIN('fact_caso_devolucion'[ts_inicio])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[ts_inicio])), 12, 31))
+
+--- LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde
+Calendar(Date(Year(MIN('fact_caso_devolucion'[ts_completado])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[ts_completado])), 12, 31))
+
+--- LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283
+Calendar(Date(Year(MIN('fact_caso_devolucion'[fecha_corte])), 1, 1), Date(Year(MAX('fact_caso_devolucion'[fecha_corte])), 12, 31))
+
+--- LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3
+Calendar(Date(Year(MIN('fact_caso_evento'[ts_evento])), 1, 1), Date(Year(MAX('fact_caso_evento'[ts_evento])), 12, 31))
+
+--- LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37
+Calendar(Date(Year(MIN('fact_caso_evento'[fecha_evento])), 1, 1), Date(Year(MAX('fact_caso_evento'[fecha_evento])), 12, 31))
+
+--- LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b
+Calendar(Date(Year(MIN('fact_factura_draft'[ts_primer_draft])), 1, 1), Date(Year(MAX('fact_factura_draft'[ts_primer_draft])), 12, 31))
+
+
+## POWER QUERY
+--- dim_aseguradora
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_aseguradora_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_aseguradora",Kind="Table"]}[Data]
+in
+    dim_aseguradora_Table
+
+--- dim_canal
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_canal_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_canal",Kind="Table"]}[Data]
+in
+    dim_canal_Table
+
+--- dim_estado_flujo
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_estado_flujo_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_estado_flujo",Kind="Table"]}[Data]
+in
+    dim_estado_flujo_Table
+
+--- dim_estado_sap
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_estado_sap_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_estado_sap",Kind="Table"]}[Data]
+in
+    dim_estado_sap_Table
+
+--- dim_fecha
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_fecha_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_fecha",Kind="Table"]}[Data]
+in
+    dim_fecha_Table
+
+--- dim_observacion
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_observacion_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_observacion",Kind="Table"]}[Data]
+in
+    dim_observacion_Table
+
+--- dim_sede
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_sede_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_sede",Kind="Table"]}[Data]
+in
+    dim_sede_Table
+
+--- dim_sede_omni
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_sede_omni_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_sede_omni",Kind="Table"]}[Data]
+in
+    dim_sede_omni_Table
+
+--- dim_tipo_atencion
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_tipo_atencion_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_tipo_atencion",Kind="Table"]}[Data]
+in
+    dim_tipo_atencion_Table
+
+--- dim_tipo_devolucion
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_tipo_devolucion_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_tipo_devolucion",Kind="Table"]}[Data]
+in
+    dim_tipo_devolucion_Table
+
+--- dim_usuario
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    dim_usuario_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="dim_usuario",Kind="Table"]}[Data]
+in
+    dim_usuario_Table
+
+--- fact_carta
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    fact_carta_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="fact_carta",Kind="Table"]}[Data]
+in
+    fact_carta_Table
+
+--- fact_caso_devolucion
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    fact_caso_devolucion_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="fact_caso_devolucion",Kind="Table"]}[Data]
+in
+    fact_caso_devolucion_Table
+
+--- fact_caso_evento
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    fact_caso_evento_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="fact_caso_evento",Kind="Table"]}[Data]
+in
+    fact_caso_evento_Table
+
+--- fact_factura_draft
+let
+    Source = Odbc.DataSource("dsn=SimbaAthena_BI_PRD", [HierarchicalNavigation=true]),
+    AwsDataCatalog_Database = Source{[Name="AwsDataCatalog",Kind="Database"]}[Data],
+    #"auna-dl-prd-analytics-portaldev_Schema" = AwsDataCatalog_Database{[Name="auna-dl-prd-analytics-portaldev",Kind="Schema"]}[Data],
+    fact_factura_draft_Table = #"auna-dl-prd-analytics-portaldev_Schema"{[Name="fact_factura_draft",Kind="Table"]}[Data]
+in
+    fact_factura_draft_Table
+
+--- _Medidas
+let
+    Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [x = _t]),
+    #"Changed Type" = Table.TransformColumnTypes(Source,{{"x", type text}})
+in
+    #"Changed Type"
+
+
+## SCHEMA
+                                                  TableName                   ColumnName  PandasDataType
+0    DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004                         Date  datetime64[ns]
+1    DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004                         Year           Int64
+2    DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004                      MonthNo           Int64
+3    DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004                        Month          string
+4    DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004                    QuarterNo           Int64
+5    DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004                      Quarter          string
+6    DateTableTemplate_1e57f972-3772-4247-9be1-b294fe9a3004                          Day           Int64
+7       LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde                         Date  datetime64[ns]
+8       LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde                         Year           Int64
+9       LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde                      MonthNo           Int64
+10      LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde                        Month          string
+11      LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde                    QuarterNo           Int64
+12      LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde                      Quarter          string
+13      LocalDateTable_18779542-43a3-41b1-86c9-56de43de1dde                          Day           Int64
+14      LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37                         Date  datetime64[ns]
+15      LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37                         Year           Int64
+16      LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37                      MonthNo           Int64
+17      LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37                        Month          string
+18      LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37                    QuarterNo           Int64
+19      LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37                      Quarter          string
+20      LocalDateTable_2255d7f0-652b-4fd8-84a4-78fecfba2c37                          Day           Int64
+21      LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc                         Date  datetime64[ns]
+22      LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc                         Year           Int64
+23      LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc                      MonthNo           Int64
+24      LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc                        Month          string
+25      LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc                    QuarterNo           Int64
+26      LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc                      Quarter          string
+27      LocalDateTable_2bd3cfc2-30eb-41cd-a17a-79f2a9c4b8fc                          Day           Int64
+28      LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0                         Date  datetime64[ns]
+29      LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0                         Year           Int64
+30      LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0                      MonthNo           Int64
+31      LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0                        Month          string
+32      LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0                    QuarterNo           Int64
+33      LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0                      Quarter          string
+34      LocalDateTable_38070a51-78e7-450e-8880-20526f3017f0                          Day           Int64
+35      LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130                         Date  datetime64[ns]
+36      LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130                         Year           Int64
+37      LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130                      MonthNo           Int64
+38      LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130                        Month          string
+39      LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130                    QuarterNo           Int64
+40      LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130                      Quarter          string
+41      LocalDateTable_38f62d54-e529-4c46-b0db-5b242594b130                          Day           Int64
+42      LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31                         Date  datetime64[ns]
+43      LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31                         Year           Int64
+44      LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31                      MonthNo           Int64
+45      LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31                        Month          string
+46      LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31                    QuarterNo           Int64
+47      LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31                      Quarter          string
+48      LocalDateTable_3fc41480-7d13-4290-aa99-3b226eb9cf31                          Day           Int64
+49      LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b                         Date  datetime64[ns]
+50      LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b                         Year           Int64
+51      LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b                      MonthNo           Int64
+52      LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b                        Month          string
+53      LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b                    QuarterNo           Int64
+54      LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b                      Quarter          string
+55      LocalDateTable_54301b1a-197f-42e7-9788-09fac7cd8b6b                          Day           Int64
+56      LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283                         Date  datetime64[ns]
+57      LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283                         Year           Int64
+58      LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283                      MonthNo           Int64
+59      LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283                        Month          string
+60      LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283                    QuarterNo           Int64
+61      LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283                      Quarter          string
+62      LocalDateTable_5be7f056-dc6b-4856-9337-12ee0d53a283                          Day           Int64
+63      LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d                         Date  datetime64[ns]
+64      LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d                         Year           Int64
+65      LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d                      MonthNo           Int64
+66      LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d                        Month          string
+67      LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d                    QuarterNo           Int64
+68      LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d                      Quarter          string
+69      LocalDateTable_5ee682e3-8f39-4b0e-b5e6-655a2387608d                          Day           Int64
+70      LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f                         Date  datetime64[ns]
+71      LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f                         Year           Int64
+72      LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f                      MonthNo           Int64
+73      LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f                        Month          string
+74      LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f                    QuarterNo           Int64
+75      LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f                      Quarter          string
+76      LocalDateTable_7a13475d-cece-4dc1-b8d5-8718b9c1544f                          Day           Int64
+77      LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e                         Date  datetime64[ns]
+78      LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e                         Year           Int64
+79      LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e                      MonthNo           Int64
+80      LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e                        Month          string
+81      LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e                    QuarterNo           Int64
+82      LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e                      Quarter          string
+83      LocalDateTable_84c057fd-a8ad-4d4e-aa9f-ff6f0f4dd35e                          Day           Int64
+84      LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190                         Date  datetime64[ns]
+85      LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190                         Year           Int64
+86      LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190                      MonthNo           Int64
+87      LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190                        Month          string
+88      LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190                    QuarterNo           Int64
+89      LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190                      Quarter          string
+90      LocalDateTable_86b7fc6b-2736-4d12-8a8c-9be9c8dd9190                          Day           Int64
+91      LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5                         Date  datetime64[ns]
+92      LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5                         Year           Int64
+93      LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5                      MonthNo           Int64
+94      LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5                        Month          string
+95      LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5                    QuarterNo           Int64
+96      LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5                      Quarter          string
+97      LocalDateTable_99eb898b-1bf7-4396-a968-a28afba4dde5                          Day           Int64
+98      LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52                         Date  datetime64[ns]
+99      LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52                         Year           Int64
+100     LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52                      MonthNo           Int64
+101     LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52                        Month          string
+102     LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52                    QuarterNo           Int64
+103     LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52                      Quarter          string
+104     LocalDateTable_a01b6f8d-e7f1-4e2d-9e81-ff8c7430ce52                          Day           Int64
+105     LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc                         Date  datetime64[ns]
+106     LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc                         Year           Int64
+107     LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc                      MonthNo           Int64
+108     LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc                        Month          string
+109     LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc                    QuarterNo           Int64
+110     LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc                      Quarter          string
+111     LocalDateTable_bd4e798c-0832-4c6d-accc-008253e540fc                          Day           Int64
+112     LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3                         Date  datetime64[ns]
+113     LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3                         Year           Int64
+114     LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3                      MonthNo           Int64
+115     LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3                        Month          string
+116     LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3                    QuarterNo           Int64
+117     LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3                      Quarter          string
+118     LocalDateTable_e9600a1f-3231-4d50-84fb-c1802bf445f3                          Day           Int64
+119     LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe                         Date  datetime64[ns]
+120     LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe                         Year           Int64
+121     LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe                      MonthNo           Int64
+122     LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe                        Month          string
+123     LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe                    QuarterNo           Int64
+124     LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe                      Quarter          string
+125     LocalDateTable_f893bf93-e864-4cdd-9329-c97b91fb96fe                          Day           Int64
+126     LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0                         Date  datetime64[ns]
+127     LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0                         Year           Int64
+128     LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0                      MonthNo           Int64
+129     LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0                        Month          string
+130     LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0                    QuarterNo           Int64
+131     LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0                      Quarter          string
+132     LocalDateTable_fdb25641-0ca3-4821-925d-596cab91cfc0                          Day           Int64
+133                                                _Medidas                            x          string
+134                                         dim_aseguradora         id_insurance_company          string
+135                                         dim_aseguradora           codigo_aseguradora          string
+136                                         dim_aseguradora                  aseguradora          string
+137                                         dim_aseguradora                   plazo_dias           Int64
+138                                               dim_canal                 codigo_canal          string
+139                                               dim_canal                 canal_origen          string
+140                                               dim_canal                        orden           Int64
+141                                        dim_estado_flujo                    id_estado          string
+142                                        dim_estado_flujo                codigo_estado          string
+143                                        dim_estado_flujo                estado_portal          string
+144                                        dim_estado_flujo               estado_negocio          string
+145                                        dim_estado_flujo               id_reason_type          string
+146                                        dim_estado_flujo                          rol          string
+147                                        dim_estado_flujo                     segmento          string
+148                                        dim_estado_flujo               orden_segmento           Int64
+149                                        dim_estado_flujo                     es_final            bool
+150                                        dim_estado_flujo                   es_inicial            bool
+151                                          dim_estado_sap                   estado_sap          string
+152                                          dim_estado_sap                        orden           Int64
+153                                               dim_fecha                        fecha  datetime64[ns]
+154                                               dim_fecha                         anio           Int64
+155                                               dim_fecha                    trimestre           Int64
+156                                               dim_fecha                      mes_num           Int64
+157                                               dim_fecha                   mes_nombre          string
+158                                               dim_fecha                     anio_mes          string
+159                                               dim_fecha               anio_mes_orden           Int64
+160                                               dim_fecha                   inicio_mes  datetime64[ns]
+161                                               dim_fecha                      dia_mes           Int64
+162                                               dim_fecha               dia_semana_num           Int64
+163                                               dim_fecha            dia_semana_nombre          string
+164                                               dim_fecha             es_fin_de_semana            bool
+165                                               dim_fecha                   semana_iso           Int64
+166                                               dim_fecha               es_fecha_corte            bool
+167                                               dim_fecha                    es_futuro            bool
+168                                               dim_fecha             dias_desde_corte           Int64
+169                                               dim_fecha            meses_desde_corte           Int64
+170                                         dim_observacion           codigo_observacion          string
+171                                         dim_observacion                  observacion          string
+172                                         dim_observacion                        orden           Int64
+173                                                dim_sede                      id_site          string
+174                                                dim_sede                  codigo_sede          string
+175                                                dim_sede                         sede          string
+176                                           dim_sede_omni                 id_sede_omni          string
+177                                           dim_sede_omni                    sede_omni          string
+178                                           dim_sede_omni                      id_site          string
+179                                           dim_sede_omni                         sede          string
+180                                           dim_sede_omni                        orden           Int64
+181                                       dim_tipo_atencion                tipo_atencion          string
+182                                       dim_tipo_atencion                        orden           Int64
+183                                     dim_tipo_devolucion               id_reason_type          string
+184                                     dim_tipo_devolucion       codigo_tipo_devolucion          string
+185                                     dim_tipo_devolucion              tipo_devolucion          string
+186                                             dim_usuario                   id_usuario          string
+187                                             dim_usuario               user_name_norm          string
+188                                             dim_usuario                     perfiles          string
+189                                             dim_usuario                 es_exe_admin            bool
+190                                             dim_usuario                es_supervisor            bool
+191                                             dim_usuario                   es_builder            bool
+192                                             dim_usuario                   es_auditor            bool
+193                                             dim_usuario                   n_perfiles           Int64
+194                                             dim_usuario             perfil_principal          string
+195                                              fact_carta                     id_carta          string
+196                                              fact_carta                 codigo_canal          string
+197                                              fact_carta                    es_activa            bool
+198                                              fact_carta                process_stage          string
+199                                              fact_carta               process_status          string
+200                                              fact_carta                process_error          string
+201                                              fact_carta                     es_error            bool
+202                                              fact_carta                   es_exitosa            bool
+203                                              fact_carta                   tipo_error          string
+204                                              fact_carta                      n_casos           Int64
+205                                              fact_carta              n_casos_activos           Int64
+206                                              fact_carta                  tiene_casos            bool
+207                                              fact_carta         id_insurance_company          string
+208                                              fact_carta           origen_aseguradora          string
+209                                              fact_carta                letter_number          string
+210                                              fact_carta                     ts_carta  datetime64[ns]
+211                                              fact_carta             fecha_devolucion  datetime64[ns]
+212                                    fact_caso_devolucion                      id_caso          string
+213                                    fact_caso_devolucion                   id_invoice          string
+214                                    fact_caso_devolucion             id_return_letter          string
+215                                    fact_caso_devolucion               id_reason_type          string
+216                                    fact_caso_devolucion             current_state_id          string
+217                                    fact_caso_devolucion          id_usuario_asignado          string
+218                                    fact_caso_devolucion         id_insurance_company          string
+219                                    fact_caso_devolucion                      id_site          string
+220                                    fact_caso_devolucion                 id_sede_omni          string
+221                                    fact_caso_devolucion                 codigo_canal          string
+222                                    fact_caso_devolucion           codigo_observacion          string
+223                                    fact_caso_devolucion                 es_reingreso            bool
+224                                    fact_caso_devolucion                 es_duplicado            bool
+225                                    fact_caso_devolucion                tipo_atencion          string
+226                                    fact_caso_devolucion                   estado_sap          string
+227                                    fact_caso_devolucion                    es_activo            bool
+228                                    fact_caso_devolucion                  motivo_baja          string
+229                                    fact_caso_devolucion                   fecha_baja  datetime64[ns]
+230                                    fact_caso_devolucion               fuera_de_fecha            bool
+231                                    fact_caso_devolucion                      ts_caso  datetime64[ns]
+232                                    fact_caso_devolucion                   fecha_caso  datetime64[ns]
+233                                    fact_caso_devolucion                ts_devolucion  datetime64[ns]
+234                                    fact_caso_devolucion             fecha_devolucion  datetime64[ns]
+235                                    fact_caso_devolucion             fecha_asignacion  datetime64[ns]
+236                                    fact_caso_devolucion      fecha_recepcion_factura  datetime64[ns]
+237                                    fact_caso_devolucion       origen_fecha_recepcion          string
+238                                    fact_caso_devolucion                  fecha_carta  datetime64[ns]
+239                                    fact_caso_devolucion               fecha_apertura  datetime64[ns]
+240                                    fact_caso_devolucion                 fecha_cierre  datetime64[ns]
+241                                    fact_caso_devolucion           fecha_ref_apertura  datetime64[ns]
+242                                    fact_caso_devolucion                  ts_asignado  datetime64[ns]
+243                                    fact_caso_devolucion                    ts_inicio  datetime64[ns]
+244                                    fact_caso_devolucion                ts_completado  datetime64[ns]
+245                                    fact_caso_devolucion               n_asignaciones           Int64
+246                                    fact_caso_devolucion                es_reasignado            bool
+247                                    fact_caso_devolucion                  fecha_corte  datetime64[ns]
+248                                    fact_caso_devolucion                 dias_gestion         Float64
+249                                    fact_caso_devolucion             dias_desde_carta           Int64
+250                                    fact_caso_devolucion          dias_desde_apertura           Int64
+251                                    fact_caso_devolucion       rango_antiguedad_carta          string
+252                                    fact_caso_devolucion    rango_antiguedad_apertura          string
+253                                    fact_caso_devolucion                rango_importe          string
+254                                    fact_caso_devolucion    invoice_number_normalized          string
+255                                    fact_caso_devolucion               omni_encounter          string
+256                                    fact_caso_devolucion                        monto         Float64
+257                                    fact_caso_devolucion                    sin_monto            bool
+258                                    fact_caso_devolucion             tiene_datos_omni            bool
+259                                    fact_caso_devolucion                es_completado            bool
+260                                    fact_caso_devolucion                es_gestionado            bool
+261                                    fact_caso_devolucion           es_base_adherencia            bool
+262                                    fact_caso_devolucion             Control de fecha          string
+263                                        fact_caso_evento                    id_evento          string
+264                                        fact_caso_evento                      id_caso          string
+265                                        fact_caso_evento             id_workflow_rule          string
+266                                        fact_caso_evento                from_state_id          string
+267                                        fact_caso_evento                  to_state_id          string
+268                                        fact_caso_evento               user_name_norm          string
+269                                        fact_caso_evento                   id_usuario          string
+270                                        fact_caso_evento            usuario_sin_match            bool
+271                                        fact_caso_evento               es_activo_caso            bool
+272                                        fact_caso_evento                es_asignacion            bool
+273                                        fact_caso_evento            numero_asignacion           Int64
+274                                        fact_caso_evento          n_asignaciones_caso           Int64
+275                                        fact_caso_evento              es_reasignacion            bool
+276                                        fact_caso_evento        es_asignacion_vigente            bool
+277                                        fact_caso_evento                   id_invoice          string
+278                                        fact_caso_evento             current_state_id          string
+279                                        fact_caso_evento                segmento_caso          string
+280                                        fact_caso_evento                        monto         Float64
+281                                        fact_caso_evento                    ts_evento  datetime64[ns]
+282                                        fact_caso_evento                 fecha_evento  datetime64[ns]
+283                                        fact_caso_evento             fecha_devolucion  datetime64[ns]
+284                                      fact_factura_draft                  clave_draft          string
+285                                      fact_factura_draft                     id_carta          string
+286                                      fact_factura_draft               invoice_number          string
+287                                      fact_factura_draft           sin_numero_factura            bool
+288                                      fact_factura_draft                     n_drafts           Int64
+289                                      fact_factura_draft                      n_error           Int64
+290                                      fact_factura_draft                         n_ok           Int64
+291                                      fact_factura_draft                   solo_error            bool
+292                                      fact_factura_draft           existe_en_invoices            bool
+293                                      fact_factura_draft                        monto         Float64
+294                                      fact_factura_draft                tiene_importe            bool
+295                                      fact_factura_draft  es_primera_aparicion_numero            bool
+296                                      fact_factura_draft                      id_site          string
+297                                      fact_factura_draft         id_insurance_company          string
+298                                      fact_factura_draft               id_reason_type          string
+299                                      fact_factura_draft              ts_primer_draft  datetime64[ns]
+300                                      fact_factura_draft             fecha_devolucion  datetime64[ns]

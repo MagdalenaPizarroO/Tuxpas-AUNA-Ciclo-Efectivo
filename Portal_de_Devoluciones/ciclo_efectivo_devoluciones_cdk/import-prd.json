@@ -1,0 +1,4 @@
+﻿{
+  "TopicAlertas8DEE2002": { "TopicArn": "arn:aws:sns:us-east-1:545740383705:auna-dlaprd-portaldev-mensajes-sns" },
+  "BaseAnalytics": { "DatabaseName": "auna-dl-prd-analytics-portaldev" }
+}

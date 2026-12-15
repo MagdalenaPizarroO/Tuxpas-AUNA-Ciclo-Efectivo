@@ -1,0 +1,94 @@
+let
+    // =====================================================
+    // 1. ORIGEN DE DATOS
+    // =====================================================
+    RutaArchivo = "G:\Ciclo de Efectivo\4. Friedman A\4. Carteras internas diarias\Cartera Interna 14.12.xlsx",
+
+    LibroExcel = Excel.Workbook(
+        File.Contents(RutaArchivo),
+        null,
+        true
+    ),
+
+    HojaDevoluciones = LibroExcel{
+        [Item = "cartera_interna", Kind = "Sheet"]
+    }[Data],
+
+    // =====================================================
+    // 2. PREPARACIÓN DE LA TABLA
+    // =====================================================
+    Encabezados = Table.PromoteHeaders(
+        HojaDevoluciones,
+        [PromoteAllScalars = true]
+    ),
+
+    // =====================================================
+    // 3. TIPIFICACIÓN DE COLUMNAS
+    // =====================================================
+    TiposColumnas = {
+        {"Sociedad", Int64.Type},
+        {"Key", type text},
+        {"Sede", type text},
+        {"Institución", type text},
+        {"Referencia", type text},
+        {"Remesa", type text},
+        {"Encuentro", type text},
+        {"Nombre Paciente", type text},
+        {"DNI", type text},
+        {"Nombre Cliente", type text},
+        {"Poliza", type text},
+        {"Garante", type text},
+        {"Garante Homologado", type text},
+        {"Tipo Encuentro", type text},
+        {"Tipo Encuentro Homologado", type text},
+        {"Mecanismo", type text},
+        {"Plan", type text},
+        {"Empresa", type text},
+        {"Fecha de Apertura", type date},
+        {"Fecha de Alta", type date},
+        {"Fecha", type date},
+        {"Buckets de Anticuamiento", type text},
+        {"Fecha Data", type date},
+        {"Cruce año", Int64.Type},
+        {"Fecha de Cierre", type date},
+        {"Periodo Apert", Int64.Type},
+        {"Periodo Alta", Int64.Type},
+        {"Monto", type number},
+        {"Monto IGV", type number},
+        {"Monto Total", type number},
+        {"Estado Actual", type text},
+        {"Fecha Sistema", type date},
+        {"Fecha de Emisión", type date},
+        {"Fecha de Envio", type date},
+        {"Fecha de Estado", type date},
+        {"F.Ult.Recibido", type date},
+        {"F.Ult.Devuelto", type date},
+        {"Condiciones de pago", type text},
+        {"Usuario", type text},
+        {"Cantidad NC Aplicadas", Int64.Type},
+        {"Cantidad NC Fantasma", Int64.Type},
+        {"Monto NC Total", Int64.Type},
+        {"Estado Abono", type text},
+        {"Usuario Agrupado", type text},
+        {"Estado_Actual_Responsable", type text},
+        {"Estado_Actual_Cartera", type text},
+        {"Responsable", type text},
+        {"Mesa", type text},
+        {"Red - Auna", type text},
+        {"EJECUTIVO DE TRAMA", type text},
+        {"ESTADO TRAMA", type text},
+        {"MOTIVO RECHAZO / OBSERVACION", type text},
+        {"SINIESTRO", type text}
+    },
+
+    DatosTipificados = Table.TransformColumnTypes(
+        Encabezados,
+        TiposColumnas,
+        "es"
+    )
+
+// =====================================================
+// 4. RESULTADO FINAL
+// =====================================================
+in
+    DatosTipificados

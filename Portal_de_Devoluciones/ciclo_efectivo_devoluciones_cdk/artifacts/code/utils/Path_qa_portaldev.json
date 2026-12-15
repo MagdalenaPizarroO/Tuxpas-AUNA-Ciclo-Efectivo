@@ -1,0 +1,75 @@
+{
+    "_prisma_migrations": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/_prisma_migrations/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/_prisma_migrations/"
+    },
+    "bedrock_percentage": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/bedrock_percentage/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/bedrock_percentage/"
+    },
+    "case_history": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/case_history/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/case_history/"
+    },
+    "case_record": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/case_record/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/case_record/"
+    },
+    "gmail_emails": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/gmail_emails/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/gmail_emails/"
+    },
+    "insurance_blueprints": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/insurance_blueprints/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/insurance_blueprints/"
+    },
+    "insurance_companies": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/insurance_companies/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/insurance_companies/"
+    },
+    "invoice_cases": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/invoice_cases/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/invoice_cases/"
+    },
+    "invoice_drafts": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/invoice_drafts/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/invoice_drafts/"
+    },
+    "invoices": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/invoices/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/invoices/"
+    },
+    "lambda_errors": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/lambda_errors/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/lambda_errors/"
+    },
+    "reason_types": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/reason_types/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/reason_types/"
+    },
+    "return_letters": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/return_letters/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/return_letters/"
+    },
+    "sites": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/sites/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/sites/"
+    },
+    "temp_users": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/temp_users/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/temp_users/"
+    },
+    "workflow_rule_sets": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/workflow_rule_sets/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/workflow_rule_sets/"
+    },
+    "workflow_rules": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/workflow_rules/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/workflow_rules/"
+    },
+    "workflow_states": {
+        "input": "s3://auna-dlaqa-raw-s3/structured-data/OLTP/sol-toyota/portal-Dev/workflow_states/",
+        "output": "s3://auna-dlaqa-staging-s3/structured-data/OLTP/sol-toyota/portal-Dev/workflow_states/"
+    }
+    
+}
