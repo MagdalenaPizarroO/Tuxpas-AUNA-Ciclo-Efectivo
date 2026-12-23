@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from datetime import date
-from typing import Callable, Dict, List, Tuple
+from typing import Callable, Dict, List, Optional, Tuple
 
 from pyspark.sql import DataFrame, SparkSession
 
@@ -25,16 +25,17 @@ def configurar_spark(spark: SparkSession) -> None:
     spark.conf.set("spark.sql.session.timeZone", "UTC")
 
 
-def construir(lector, fecha_corte: date) -> Dict[str, DataFrame]:
-    stg = staging.construir(lector)
+def construir(lector, fecha_corte: date, fecha_desde: Optional[date] = None) -> Dict[str, DataFrame]:
+    """Construye las 15 tablas. Con `fecha_desde`, solo con lo que cuelga de cartas recibidas desde esa fecha."""
+    stg = staging.filtrar_desde(staging.construir(lector), fecha_desde)
     tablas = {}
     tablas.update(dimensiones.construir(stg, fecha_corte))
     tablas.update(hechos.construir(stg, fecha_corte))
     return tablas
 
 
-def validar(conteos: Dict[str, int]) -> None:
-    vacias = [t for t in TABLAS_OBLIGATORIAS if conteos.get(t, 0) == 0]
+def validar(conteos: Dict[str, int], obligatorias=TABLAS_OBLIGATORIAS) -> None:
+    vacias = [t for t in obligatorias if conteos.get(t, 0) == 0]
     if vacias:
         raise RuntimeError(
             "Se detuvo la escritura: estas tablas salieron vacías, revisar los datos de stage: " + ", ".join(vacias)
@@ -46,16 +47,17 @@ def escribir(
     base: str,
     ruta: str,
     log: Callable[[str], None] = print,
+    obligatorias=TABLAS_OBLIGATORIAS,
 ) -> List[Tuple[str, int]]:
     """Escribe cada tabla en {ruta}/{tabla}/ como Parquet (overwrite completo) y la registra en {base}.{tabla}.
 
     Se cuentan las filas de todas las tablas antes de escribir la primera, así una carga incompleta
-    no deja la capa a medio reemplazar.
+    no deja la capa a medio reemplazar. `obligatorias` son las tablas que no pueden salir vacías.
     """
     for df in tablas.values():
         df.cache()
     conteos = {nombre: df.count() for nombre, df in tablas.items()}
-    validar(conteos)
+    validar(conteos, obligatorias)
     resumen = []
     ruta = ruta.rstrip("/")
     for nombre, df in tablas.items():

@@ -16,6 +16,11 @@
   Reglas:
     - solo_error = la clave tiene al menos un draft ERROR y ningún SUCCESS (regla de 1.15). Son las "facturas con error".
       Hoy 7,051 claves (6,997 con número y 54 sin número). 2 claves tienen ambos estados y no cuentan como solo_error.
+    - es_error_vigente = solo_error, NO existe en invoices y la carta esta activa (es_carta_activa). Son las facturas con
+      error que siguen sin resolver: excluye las ya recuperadas en un reproceso (tienen caso) y las de cartas que un
+      usuario desactivo. En run_06 son 118 claves (22 sin numero). El 18/12 eran 19 (17 con numero, 16 unicas, y 2 sin
+      numero), frente a 3,988 "facturas con error unicas" historicas. Para contar facturas unicas: es_error_vigente
+      Y (es_primera_aparicion_numero O sin_numero_factura).
     - existe_en_invoices: el invoice_number (tal cual, sin normalizar) existe en invoices. Las solo_error que existen
       ya fueron recuperadas en un reproceso (todas tienen caso). Las demás no tienen importe.
     - monto = MAX(omni_amount) por invoice_number (invoices repite 20 números; 19 con montos distintos, igual que 1.15).
@@ -62,7 +67,8 @@ WITH
   stg_return_letters AS (
     SELECT
       CAST(id AS VARCHAR) AS id_carta,
-      TRY_CAST (CAST(created_at AS VARCHAR) AS TIMESTAMP) AS ts_carta
+      TRY_CAST (CAST(created_at AS VARCHAR) AS TIMESTAMP) AS ts_carta,
+      CAST(state AS VARCHAR) = 'true' AS es_activa
     FROM
       return_letters
     WHERE
@@ -108,6 +114,7 @@ WITH
       c.n_ok,
       c.n_error > 0
       AND c.n_ok = 0 AS solo_error,
+      COALESCE(rl.es_activa, FALSE) AS es_carta_activa,
       i.invoice_number IS NOT NULL AS existe_en_invoices,
       i.monto,
       i.monto IS NOT NULL AS tiene_importe,
@@ -131,6 +138,10 @@ SELECT
   n_error,
   n_ok,
   solo_error,
+  es_carta_activa,
+  solo_error
+  AND NOT existe_en_invoices
+  AND es_carta_activa AS es_error_vigente,
   existe_en_invoices,
   monto,
   tiene_importe,

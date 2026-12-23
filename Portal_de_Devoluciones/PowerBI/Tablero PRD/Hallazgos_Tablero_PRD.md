@@ -1,5 +1,7 @@
 # Hallazgos: Tablero PRD de Devoluciones (Power BI)
 
+> **Actualización del 23-dic-2026.** Las secciones 1 a 8 son el análisis de la versión 2 (fotos del 14-dic) y se conservan como referencia: los datos y el estado de AWS que describen cambiaron. El estado actual de la migración está en §10 (decisiones y diferencias) y en `capa_analitica\migracion_tablero_devoluciones.md`. Resumen: las cinco tablas de origen del tablero (`1_Devo_Fisicas`, `2_Devo_Digitales`, `3_Envio_AMedica`, `5_CI_Devoluciones` y `data_encuentros_devo`) ya se construyen en AWS (`fact_devo_fisicas`, `fact_devo_digitales`, `fact_envio_auditoria`, `fact_cartera_ci` y `fact_encuentros_devo`), `data_encuentros_ci` quedó incluida en `fact_cartera_ci`, y el tablero migrado conserva su lógica (DAX y Power Query) y solo cambia de dónde lee.
+
 Versión 2. Reemplaza el análisis inicial, que solo tenía los CSV. Ahora se suman:
 
 - `Advanced Editor\*.txt`: el Power Query (M) de 12 consultas.
@@ -40,14 +42,14 @@ Implicación: la migración no consiste en reemplazar un tablero por el otro. Ha
 
 ## 3. Fuentes de datos reales
 
-| Tabla PRD | Origen | Cómo se actualiza | Estado en AWS |
+| Tabla PRD | Origen | Cómo se actualiza | Estado en AWS (actualizado el 23-dic) |
 |---|---|---|---|
-| `1_Devo_Fisicas` | Google Sheets, hoja "FISICO GENERAL" (id `1Buqx8PwNfZfeLg-3jQBXFeEsbDieGLWdWPBZdy0NMVQ`) | Carga manual (Torre de Control, "Eva") | No |
-| `2_Devo_Digitales` | `G:\Ciclo de Efectivo\4. Friedman A\7. Devoluciones\1_Dev_Digitales_Aunados.xlsx`, hoja `Dev_Digitales` | Excel con carga manual de cuadros "Aunados" | Parcial: el portal registra estas devoluciones, pero el Excel agrega `Control Fecha`, `Estado SAP Actual`, `Fecha NC`, `N° Nota de Crédito`, `Importe de NC` |
-| `3_Envio_AMedica` | `G:\...\7. Devoluciones\BASE_GENERAL.csv` (55 columnas) | Manual (auditoría médica, Drive/Zentra) | No |
-| `5_CI_Devoluciones` | `G:\...\4. Carteras internas diarias\Cartera Interna 14.12.xlsx`, hoja `cartera_interna` | Un archivo por día | No (el proceso que genera el Excel es externo) |
-| `data_encuentros_devo` | Athena `auna-dl-cicloefectivo.data_encuentros_devo` | Datalake | **Sí** |
-| `data_encuentros_ci` | Athena `auna-dl-cicloefectivo.data_encuentros_ci` | Datalake | **Sí** |
+| `1_Devo_Fisicas` | Google Sheets, hoja "FISICO GENERAL" (id `1Buqx8PwNfZfeLg-3jQBXFeEsbDieGLWdWPBZdy0NMVQ`) | Carga manual (Torre de Control, "Eva") | Sí: `fact_devo_fisicas` (xlsx FISICO GENERAL) |
+| `2_Devo_Digitales` | `G:\Ciclo de Efectivo\4. Friedman A\7. Devoluciones\1_Dev_Digitales_Aunados.xlsx`, hoja `Dev_Digitales` | Excel con carga manual de cuadros "Aunados" | Sí, desde el portal: `fact_devo_digitales` (desde el 10-ago-2026). Hay diferencias con el Excel: ver `migracion_tablero_devoluciones.md`, pendiente 5 |
+| `3_Envio_AMedica` | `G:\...\7. Devoluciones\BASE_GENERAL.csv` (55 columnas) | Manual (auditoría médica, Drive/Zentra) | Sí: `fact_envio_auditoria` (xlsx BASE GENERAL) |
+| `5_CI_Devoluciones` | `G:\...\4. Carteras internas diarias\Cartera Interna 14.12.xlsx`, hoja `cartera_interna` | Un archivo por día | Sí: `fact_cartera_ci` (xlsx cartera_interna más estados de SAP) |
+| `data_encuentros_devo` | Athena `auna-dl-cicloefectivo.data_encuentros_devo` | Datalake | **Sí**, y ahora también en AWS: `fact_encuentros_devo` (reemplaza a la del sandbox) |
+| `data_encuentros_ci` | Athena `auna-dl-cicloefectivo.data_encuentros_ci` | Datalake | **Sí**; sus columnas ya vienen en `fact_cartera_ci` |
 | `Diccionario_Motivos` | `DATATABLE` escrita a mano dentro del `.pbix` (54 reglas) | Manual | No (hay que versionarla) |
 | `Aseguradora`, `Sede_Institucion`, `Tipo_*`, `Estatus_Devo` | Listas escritas a mano en el `.pbix` | Manual | No |
 | `Fecha_Cosecha`, `Fecha_Devolucion` | `CALENDAR(2015-01-01, 2027-12-31)` | Calculada | n/a (en el portal ya existe `dim_fecha`) |
@@ -259,6 +261,8 @@ El `.pbix` es consistente con los CSV; estas reglas son la lógica vigente de la
 
 ## 7. Qué falta
 
+> Estado inicial del 14-dic. Ver §10 para el estado actual.
+
 Marcado como **Imprescindible** si bloquea la migración, **Útil** si acelera.
 
 ### Ya no hace falta
@@ -300,6 +304,8 @@ Marcado como **Imprescindible** si bloquea la migración, **Útil** si acelera.
 
 ## 8. Propuesta de siguiente paso
 
+> Propuesta inicial. Se siguió otro camino: las tablas de origen se traen a AWS y el tablero conserva su lógica (ver §10.4).
+
 Con lo que ya tenemos se puede avanzar sin esperar las respuestas del §7:
 
 1. **Modelo objetivo en el datalake.** Definir las tablas a crear en la capa `analytics` para cartera (`fact_cartera_ci`), auditoría médica (`fact_envio_auditoria`), devoluciones físicas, `dim_motivo` (con la tabla de 54 reglas versionada) y `dim_garante` (con plazos y penalidades como datos, no como código).
@@ -307,3 +313,76 @@ Con lo que ya tenemos se puede avanzar sin esperar las respuestas del §7:
 3. **Prueba de equivalencia**: ejecutar las vistas sobre tus CSV (cargados en un Athena temporal, o con DuckDB local) y comparar columna a columna con lo exportado. Ya lo hice para penalidad, motivo y estado, falta el resto.
 
 Dime si empiezo por el punto 3 (lo puedo hacer ahora mismo con los CSV, sin necesidad de AWS) o por el diseño del modelo objetivo.
+
+## 9. Uso de `data_encuentros_devo` en el tablero PRD (validado)
+
+> **Actualización del 22-dic-2026.** El cliente confirmó que el tablero sigue usando la tabla. La versión del 22-dic le agregó la columna `mecan_fact_desc` y, en `4_BD_FISICO_DIGITAL`, la columna calculada `Tipo_mencanismo` (`LOOKUPVALUE` por encuentro), que alimenta un segmentador nuevo "Tipo de Mecanismo" en la página 3. En AWS se reemplaza con `fact_encuentros_devo` (ver `capa_analitica\DISENO.md`, sección 8.9).
+
+Ningún visual, filtro de página ni segmentador lee la tabla directamente. Se usa de forma indirecta, a través de columnas calculadas:
+
+| Columna derivada | Dónde se muestra | Efecto |
+|---|---|---|
+| `3_Envio_AMedica.Fecha_Data_Cierre` | Página 2, tres gráficos "Importe (S/.) Por Fecha de Cosecha" (eje año y mes) | Sin esta tabla esos gráficos quedan sin eje de fecha |
+| `4_BD_FISICO_DIGITAL.Estado_SAP` | Página 1, filtro en 6 visuales (matrices, estado de expediente, rango de días, penalidad y tabla de detalle) | Solo en las filas físicas; las digitales lo traen del Excel (`Estado SAP Actual`) |
+| `4_BD_FISICO_DIGITAL.Tipo_Encuentro` | Página 3, un segmentador | Viene de `Tipo_episodio`; solo 53% de las filas lo tiene |
+| `4_BD_FISICO_DIGITAL.Tipo_mencanismo` (nueva el 22-dic) | Página 3, segmentador "Tipo de Mecanismo" | Viene de `mecan_fact_desc` |
+
+Columnas que dependen de la tabla pero no aparecen en ningún visual: `Fecha_Data` y `Tipo_episodio` en 1 y 2, `Dias_Trans`, `Dias_Trans_Devo` (esta no, usa la fecha de carta), `%Penalidad` de 2, `Fecha_Dev_SAP`, `Fecha_Dev_SAP_drive`. La `%Penalidad` que sí se muestra (Página 1) es la de `5_CI`, que usa `Fecha Data` del Excel de cartera y no depende de esta tabla.
+
+## 10. Decisiones y diferencias confirmadas durante la migración
+
+### 10.1 Zona horaria de las fechas (decidido: hora de Perú)
+
+- **Qué se observó.** Al comparar `2_Devo_Digitales` (CSV del tablero PRD, foto del 14-dic) con el portal (extracto del 10-dic, run_18), la columna `Fecha de Carga` coincide con la fecha de la carta en el portal (`return_letters.created_at`) en el 79,7% de los 13.793 pares comparables. Si al timestamp del portal se le restan 5 horas (hora de Lima), la coincidencia sube al 99,8%.
+- **Causa probable.** Los timestamps del portal se ingestan en UTC y el CSV del tablero muestra la fecha en hora de Perú (UTC-5). Las cartas creadas entre las 19:00 y las 23:59 de Lima aparecen en el portal con el día siguiente (horas 00 a 04 UTC). Son 2.804 filas de las 13.793 comparadas.
+- **Efecto.** Los cortes por día y por mes (por ejemplo 1.7, 1.8, 2.7, 2.8 y el filtro de fecha 0.7) pueden diferir en un día entre nuestra capa y el tablero PRD en los casos que caen en ese borde horario.
+- **Decisión inicial (hasta el 23-dic-2026).** Usar las fechas tal como venían del origen (UTC en el portal).
+- **Decisión del cliente (reunión del 23-dic-2026).** Usar la hora de Perú y que la capa analytics haga el ajuste. Implementado así: los momentos que el portal registra en UTC (`invoice_cases.created_at`, `assignment_date` y `deactivated_at`, `return_letters.created_at`, `case_history.timestamp` e `invoice_drafts.created_at`) se convierten a hora de Perú (`America/Lima`, UTC-5, sin horario de verano) en el staging. Las fechas que salen de ellos (fecha de la carta, del caso, del evento, de asignación y de baja) son fechas de Lima. Las fechas de negocio que el portal guarda sin hora (`invoice_reception_date`, `iafas_letter_date`) o a medianoche (las de OMNI) no se convierten, porque restarles 5 horas las movería al día anterior. Las fechas de los archivos xlsx se usan como vienen.
+- **Efecto medido** (extracción del 19-nov): en `fact_caso_devolucion`, 36 casos activos pasan de "<= 30 días" a "> 30 días" de antigüedad de la carta. Las duraciones en días entre dos momentos (por ejemplo `dias_gestion`) no cambian, porque los dos se mueven igual.
+
+### 10.2 Filtro de fecha: desde el 10-ago-2026
+
+- **Decisión del cliente.** La capa analytics solo incluye datos del portal desde el 10-ago-2026. Stage conserva todo lo que hay en el portal, sin filtrar.
+- **Motivo.** El portal entró a producción el 10-ago-2026. Antes captaba y registraba devoluciones, pero el flujo administrativo que habilita la gestión y los cambios de estado de los casos recién funciona desde esa fecha.
+- **Evidencia.** `2_Devo_Digitales` empieza el 10-ago-2026 (columna `Fecha de Carga`). El portal tiene unos 7.150 casos entre febrero y julio, más algunos de los primeros días de agosto, que no están en esa tabla. El Power Query de `2_Devo_Digitales` no filtra por fecha: el recorte viene del archivo manual de origen.
+- **Definido.** El filtro se aplica sobre la fecha de la carta (`return_letters.created_at`, en hora de Perú desde el 23-dic-2026) y solo a los datos del portal, como en el tablero PRD. Las tablas que salen de los xlsx no se filtran (`3_Envio_AMedica` trae envíos desde enero de 2025).- **Aplicado.** El filtro ya está en las 15 tablas del job analítico del portal y en `fact_devolucion_fisico_digital`. No se aplica a las tablas que salen de los xlsx. Cambia las cifras de las tablas del portal frente a las que se validaron en Athena, que incluyen desde febrero (`VALORES_ESPERADOS.md` y `validacion_indicadores.md` son de la carga completa).
+
+### 10.3 Reglas del tablero PRD que se replicaron y hay que confirmar con el cliente
+
+Se replican tal cual, como se acordó, y se levantan con el cliente para decidir si se corrigen.
+
+> **Dónde viven hoy estas reglas.** El tablero migrado conserva su DAX, así que las reglas siguen calculándose en Power BI. `fact_envio_auditoria` y `fact_cartera_ci` traen solo columnas fuente y ya no calculan los campos de esta tabla. Solo `fact_devolucion_fisico_digital` los calcula en AWS, y hoy el tablero no la usa (queda como alternativa para una migración posterior). La tabla de abajo describe la lógica del PRD tal como se validó al replicarla en Spark.
+
+| Tabla | Regla replicada | Efecto |
+|---|---|---|
+| `fact_devolucion_fisico_digital` | Un importe de la hoja `FISICO GENERAL` que viene como fecha se convierte en año + mes/100 (por ejemplo 2026-01-15 pasa a 2026.01) | Importe sin sentido en esas filas |
+| `fact_devolucion_fisico_digital` | La búsqueda de Pacífico usa "pacífico" con tilde en las digitales y "pacifico" sin tilde en las físicas | Las físicas con tilde caen en "Otros" en `garante_hom` |
+| `fact_devolucion_fisico_digital` | `garante_ok` agrupa en "La Protectora" por texto contenido ("sima", "mef") | Posibles falsos positivos |
+| `fact_devolucion_fisico_digital` | `motivo_homologado` queda en "POR VALIDAR" en el 83% de las filas | El diccionario de 54 reglas cubre poco texto |
+| `fact_envio_auditoria` | `rango_importe` tiene dos etiquetas "3." (`3. [501 - 2,500]` y `3. [2501 - 10,000]`) | Dos rangos se ordenan mal |
+| `fact_envio_auditoria` | `rango_30_fdev` da "[< 30]" cuando falta la fecha de atención | 83 filas del PRD |
+| `fact_envio_auditoria` | `rango_fecha_resuelto` llama "5.[Mas 60 Dias]" al rango que empieza en más de 30 días | Etiqueta engañosa; falta el tramo de 31 a 60 días |
+| `fact_envio_auditoria` | `estado_enc` usa la fecha de respuesta de auditoría, que casi siempre está vacía | "ULTIMA DEVOLUCION" casi nunca aparece: todo lo repetido es "DUPLICADO" |
+| `fact_cartera_ci` | `tipo_devolucion` busca primero entre los registros con tipo "Digital", que nunca existen (los valores son Medico y Administrativo) | Esa rama es código muerto; si una clave tiene un Medico y un Administrativo vigentes queda "Por Clasificar" |
+| `fact_cartera_ci` | `rango_dias_trans_dev` salta del rango "4." al "6." | Etiqueta sin el "5." |
+| `fact_cartera_ci` | Sin fecha de cosecha, `rango_dias_cosecha` da "< 180 Dias" y `pct_penalidad` da 0% | DAX trata el vacío como cero; subestima la penalidad |
+| `fact_cartera_ci` | `estado_dias_iafa` compara el garante con "RÍMAC" y "RIMAC" y con "PACÍFICO" y "PACIFICO" | Se replican las dos formas |
+
+Pendientes que dependían de `data_encuentros_devo` (resueltos el 23-dic-2026, con `fact_encuentros_devo`):
+- La fecha de cosecha de `3_Envio_AMedica` (`Fecha_Data_Cierre`), eje de los gráficos "Importe (S/.) Por Fecha de Cosecha" de la página 2, vuelve a calcularse en el tablero.
+- `Tipo_episodio` y `Estado_SAP` de las devoluciones físicas, y `Tipo_Encuentro` de la página 3, vuelven a tener valores. En el tablero migrado salen de `fact_encuentros_devo`.
+
+Validación contra el PRD (fotos del 14-dic): las columnas calculadas de `fact_devolucion_fisico_digital` y de `fact_envio_auditoria` coinciden con las del PRD entre el 99,6% y el 100% por clave. Las diferencias restantes se explican porque el xlsx es de un día después, y porque en el PRD el estado SAP del Excel de digitales está desactualizado.
+
+### 10.4 Decisiones y comparaciones de la migración del tablero (21 a 23-dic-2026)
+
+Detalle paso a paso, resultados y bitácora en `capa_analitica\migracion_tablero_devoluciones.md`. Resumen:
+
+- **Solo cambia el origen.** Las tablas de AWS traen las columnas fuente que usa el tablero (en `snake_case`) y ningún cálculo; el DAX y el Power Query del tablero se conservan.
+- **Datos de pacientes.** El cliente confirmó que este tablero los usa en una primera etapa. Solo llega a AWS `datos_paciente` de `3_Envio_AMedica`, porque dos tablas de la página 2 lo muestran.
+- **`3_Envio_AMedica`: CSV y xlsx.** PRD lee `BASE_GENERAL.csv` y AWS lee la hoja BASE GENERAL del xlsx. Comparados el 21-dic, tienen el mismo contenido (69,003 de 69,016 filas idénticas). El CSV trae el importe redondeado a 2 decimales y el xlsx el valor completo; se usa el valor completo. Con xlsx no hay que cambiar la ingesta; con CSV sí (coma de miles, fechas como texto, encabezado repetido).
+- **`5_CI_Devoluciones` y SAP.** Las columnas de `data_encuentros_ci` del sandbox y las de AWS (SAP de producción) son idénticas en las 118,891 filas (`EST_RECIBIDO`, `EST_DEVUELTO`, `FECHA_RECIBIDO`, `FECHA_DEVUELTO`).
+- **`2_Devo_Digitales`: Excel contra portal.** Coinciden en la gran mayoría de los registros, pero hay diferencias importantes en casos concretos: 7 encuentros con tipo de devolución distinto (Médico/Administrativo), 1,374 con `Estado_SAP` distinto, 177 con fecha de recepción de factura distinta y 107 encuentros solo en el Excel (casi todos de diciembre). Lista de casos: `capa_analitica\diferencias_2_devo_digitales_portal_vs_excel.csv`.
+- **`data_encuentros_devo`.** El cliente sigue usándola. Se reconstruye en AWS como `fact_encuentros_devo` a partir de `bwt_fact_completo`, `xhisprd_tipo_episodio`, `xhisprd_mecanismo_fact`, `zfi_hist_fact` y `0bill_num`. La lista de encuentros sale de `fact_devolucion_fisico_digital`, no del CSV manual del sandbox. Comparada con la del sandbox (23-dic): idéntica en tipo de episodio, fechas e importe; difiere en `estado_sap` y `fecha_hora_sistema` en el 0.8% de las llaves (SAP más reciente en AWS) y en 1 mecanismo.
+- **Filtros sin efecto en la página 1.** Seis visuales filtran `4_BD.Estado_SAP = 'DEVUELTO'` y `Estado_Enc`, pero no tienen relación con `4_BD`: el filtro no cambia ningún número (`Importe_CI` 111,382,965.07 y `Encuentros_CI` 118,891 con y sin filtro). Se replican tal cual.
+- **Jerarquías de fecha.** Al cambiar el origen de una tabla, los visuales con `Año` y `Mes` pierden los niveles y hay que rearmarlos (Paso 8 de la guía de migración).

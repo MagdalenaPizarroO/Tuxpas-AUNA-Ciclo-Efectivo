@@ -83,3 +83,20 @@ def tablas(spark):
     for df in resultado.values():
         df.cache()
     return resultado
+
+
+FECHA_DESDE = date(2026, 8, 10)  # el portal pasó a producción ese día
+
+
+@pytest.fixture(scope="session")
+def tablas_desde(spark):
+    """Las mismas tablas, pero solo con cartas del portal recibidas desde FECHA_DESDE."""
+    if not (CARPETA_CSV / "invoice_cases.csv").exists():
+        pytest.skip(f"No se encontró la extracción local en {CARPETA_CSV}")
+    from devoluciones_analytics import pipeline
+
+    pipeline.configurar_spark(spark)
+    resultado = pipeline.construir(LectorCsv(spark, CARPETA_CSV, PARTICION_CSV), FECHA_CORTE, FECHA_DESDE)
+    for df in resultado.values():
+        df.cache()
+    return resultado

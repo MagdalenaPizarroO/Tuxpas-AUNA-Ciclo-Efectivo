@@ -350,6 +350,7 @@ SELECT
   rl.process_status,
   rl.process_error,
   COALESCE(rl.process_status = 'ERROR', FALSE) AS es_error,
+COALESCE(rl.process_status = 'ERROR' AND rl.es_activa, FALSE) AS es_error_vigente,
   COALESCE(rl.process_status = 'SUCCESS', FALSE) AS es_exitosa,
   CASE
     WHEN rl.process_status = 'ERROR' THEN COALESCE(rl.process_error, '(sin tipo de error)')
@@ -394,6 +395,7 @@ FROM
     UNION ALL SELECT 'carta: cartas por aseguradora', '1=3009; 2=683; 3=1453; 4=919; 5=1105; 6=510; 7=1320; 8=87; 13=3; 14=91; 15=3; 16=4; (sin dato)=41', array_join(array_agg(a || '=' || CAST(n AS VARCHAR) ORDER BY o), '; ') FROM (SELECT COALESCE(id_insurance_company, '(sin dato)') AS a, COALESCE(TRY_CAST(id_insurance_company AS INTEGER), 9999) AS o, COUNT(*) AS n FROM fact_carta GROUP BY 1, 2)
     UNION ALL SELECT 'integridad: cartas con aseguradora sin match en dim_aseguradora', '0', CAST(COUNT(*) AS VARCHAR) FROM fact_carta f LEFT JOIN dim_aseguradora d ON d.id_insurance_company = f.id_insurance_company WHERE f.id_insurance_company IS NOT NULL AND d.id_insurance_company IS NULL
     UNION ALL SELECT 'carta: cartas activas', '8510', CAST(count_if(es_activa) AS VARCHAR) FROM fact_carta
+UNION ALL SELECT 'carta: cartas con error vigentes (ERROR y activa)', '88', CAST(count_if(es_error_vigente) AS VARCHAR) FROM fact_carta
   )
 SELECT
   chk AS verificacion,

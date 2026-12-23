@@ -1,4 +1,4 @@
-﻿"""Configuración del proyecto, leída desde variables de entorno (archivo .env).
+"""Configuración del proyecto, leída desde variables de entorno (archivo .env).
 
 Ningún nombre de bucket, base de datos o recurso se escribe en el código: todo sale de aquí.
 El archivo se elige con la variable ENV_FILE (por defecto ".env", relativo a la raíz del proyecto).
@@ -6,9 +6,11 @@ El archivo se elige con la variable ENV_FILE (por defecto ".env", relativo a la 
 
 from __future__ import annotations
 
+import csv
 import os
 import re
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 from typing import Mapping, Optional, Tuple
 
@@ -92,6 +94,28 @@ class Settings:
     alert_emails: Tuple[str, ...]
     use_lake_formation: bool
     log_retention_days: int
+    # Ingesta de archivos xlsx (landing -> raw -> stage). Sin XLSX_LANDING_BUCKET no se crea nada.
+    xlsx_landing_bucket: Optional[str] = None
+    xlsx_landing_prefix: str = ""
+    xlsx_raw_prefix: str = ""
+    xlsx_stage_prefix: str = ""
+    # (tabla, hoja, formato) leídos de config/xlsx_tables.csv. Formato: xlsx o csv (el csv no usa hoja).
+    xlsx_tablas: Tuple[Tuple[str, str, str], ...] = ()
+    # Ruta de las tablas analíticas que combinan el portal con los xlsx, bajo ANALYTICS_BUCKET
+    xlsx_analytics_prefix: str = ""
+    # Primer día de casos del portal que entra a esas tablas (el portal pasó a producción el 10-ago-2026)
+    portal_fecha_desde: date = date(2026, 8, 10)
+    # Historial de estados de SAP en el Glue Catalog. La base cambia por ambiente (QA: raw; PRD: stage).
+    sap_hist_database: str = ""
+    sap_hist_table: str = "zfi_hist_fact"
+    # fact_encuentros_devo (reemplaza a data_encuentros_devo del sandbox). Se construye solo si hay
+    # ENCUENTROS_BWT_DATABASE; sin ella el job omite la tabla. 0bill_num está en la base de SAP_HIST_DATABASE.
+    encuentros_bwt_database: str = ""
+    encuentros_bwt_table: str = "bwt_fact_completo"
+    encuentros_his_database: str = "auna_dl_staging_his510"
+    encuentros_tipo_episodio_table: str = "xhisprd_tipo_episodio"
+    encuentros_mecanismo_table: str = "xhisprd_mecanismo_fact"
+    sap_bill_table: str = "0bill_num"
 
     # ---- Derivados ----
     # Nombres de recursos. Base común: auna-dla{ENV}-{PROJECT}. Guion bajo en los nombres de recursos
@@ -144,6 +168,64 @@ class Settings:
     @property
     def nombre_rol_lambda_stage(self) -> str:
         return self.nombre("copy_stage-fn-role")
+
+    @property
+    def xlsx_activo(self) -> bool:
+        return bool(self.xlsx_landing_bucket)
+
+    @property
+    def encuentros_activo(self) -> bool:
+        """fact_encuentros_devo se construye solo con la ingesta de xlsx activa y ENCUENTROS_BWT_DATABASE configurada."""
+        return self.xlsx_activo and bool(self.encuentros_bwt_database)
+
+    # Ingesta xlsx: nombres de recursos (auna-dla{ENV}-{PROJECT}-xlsx_...)
+    @property
+    def nombre_lambda_xlsx(self) -> str:
+        return self.nombre("xlsx_to_raw-fn")
+
+    @property
+    def nombre_rol_lambda_xlsx(self) -> str:
+        return self.nombre("xlsx_to_raw-fn-role")
+
+    @property
+    def nombre_lambda_xlsx_resolver(self) -> str:
+        return self.nombre("xlsx_resolve-fn")
+
+    @property
+    def nombre_rol_lambda_xlsx_resolver(self) -> str:
+        return self.nombre("xlsx_resolve-fn-role")
+
+    @property
+    def nombre_lambda_xlsx_stage(self) -> str:
+        return self.nombre("xlsx_copy_stage-fn")
+
+    @property
+    def nombre_rol_lambda_xlsx_stage(self) -> str:
+        return self.nombre("xlsx_copy_stage-fn-role")
+
+    @property
+    def nombre_flujo_xlsx(self) -> str:
+        return self.nombre("xlsx_ingest-sfn")
+
+    @property
+    def nombre_rol_flujo_xlsx(self) -> str:
+        return self.nombre("xlsx_ingest-sfn-role")
+
+    @property
+    def nombre_grupo_logs_flujo_xlsx(self) -> str:
+        return f"/aws/vendedlogs/states/{self.nombre('xlsx_ingest-sfn')}"
+
+    @property
+    def nombre_job_xlsx(self) -> str:
+        return self.nombre("crea_tablas_xlsx-job")
+
+    @property
+    def xlsx_stage_root(self) -> str:
+        return _s3_uri(str(self.stage_bucket), self.xlsx_stage_prefix)
+
+    @property
+    def xlsx_analytics_path(self) -> str:
+        return _s3_uri(self.analytics_bucket, self.xlsx_analytics_prefix)
 
     @property
     def nombre_topic(self) -> str:
@@ -201,6 +283,42 @@ class Settings:
         }
         return etiquetas
 
+
+ARCHIVO_TABLAS_XLSX = RAIZ_PROYECTO / "config" / "xlsx_tables.csv"
+
+
+FORMATOS_ARCHIVO = ("xlsx", "csv")
+
+
+def cargar_tablas_xlsx(ruta: Path) -> Tuple[Tuple[str, str, str], ...]:
+    """Lee config/xlsx_tables.csv (separador ";"): TABLE, SHEET y FORMAT (opcional; por defecto xlsx).
+
+    Devuelve (tabla, hoja, formato). Un xlsx necesita su hoja; un csv no la usa.
+    """
+    if not ruta.exists():
+        raise ConfigError(f"No existe {ruta.name} (archivos a ingerir)")
+    tablas: list[Tuple[str, str, str]] = []
+    with ruta.open(encoding="utf-8-sig", newline="") as f:
+        for n, fila in enumerate(csv.DictReader(f, delimiter=";"), start=2):
+            tabla = (fila.get("TABLE") or "").strip()
+            hoja = (fila.get("SHEET") or "").strip()
+            formato = (fila.get("FORMAT") or "xlsx").strip().lower()
+            if not tabla and not hoja:
+                continue
+            if not _RE_TABLA.match(tabla):
+                raise ConfigError(f"{ruta.name} línea {n}: TABLE inválida {tabla!r} (letras, números y guion bajo)")
+            if formato not in FORMATOS_ARCHIVO:
+                raise ConfigError(f"{ruta.name} línea {n}: FORMAT inválido {formato!r} (xlsx o csv)")
+            if formato == "xlsx" and not hoja:
+                raise ConfigError(f"{ruta.name} línea {n}: falta SHEET para {tabla}")
+            tablas.append((tabla, hoja if formato == "xlsx" else "", formato))
+    nombres = [t for t, _, _ in tablas]
+    repetidas = sorted({t for t in nombres if nombres.count(t) > 1})
+    if repetidas:
+        raise ConfigError(f"{ruta.name}: tablas repetidas: {', '.join(repetidas)}")
+    if not tablas:
+        raise ConfigError(f"{ruta.name}: debe tener al menos una tabla")
+    return tuple(tablas)
 
 def _s3_uri(bucket: str, prefijo: str) -> str:
     return f"s3://{bucket}/{prefijo}" if prefijo else f"s3://{bucket}"
@@ -355,6 +473,49 @@ def _construir(e: Mapping[str, str]) -> Settings:
     if log_retention_days not in RETENCIONES_VALIDAS:
         errores.append(f"LOG_RETENTION_DAYS: debe ser uno de {RETENCIONES_VALIDAS} (valor: {log_retention_days})")
 
+    # ---- Ingesta de xlsx (opcional) ----
+    xlsx_landing_bucket = leer("XLSX_LANDING_BUCKET", obligatorio=False) or None
+    validar("XLSX_LANDING_BUCKET", xlsx_landing_bucket or "", _RE_BUCKET, "nombre de bucket inválido (sin s3://)")
+    xlsx_landing_prefix = _prefijo(leer("XLSX_LANDING_PREFIX", "structured-data/files/CicloEfectivoPE/devoluciones"))
+    xlsx_raw_prefix = _prefijo(leer("XLSX_RAW_PREFIX", xlsx_landing_prefix))
+    xlsx_stage_prefix = _prefijo(leer("XLSX_STAGE_PREFIX", xlsx_raw_prefix))
+    xlsx_analytics_prefix = _prefijo(leer("XLSX_ANALYTICS_PREFIX", xlsx_stage_prefix))
+    sap_hist_database = leer("SAP_HIST_DATABASE", obligatorio=False)
+    sap_hist_table = leer("SAP_HIST_TABLE", "zfi_hist_fact")
+    validar("SAP_HIST_DATABASE", sap_hist_database, _RE_BASE, "minúsculas, números, guion bajo o guion")
+    validar("SAP_HIST_TABLE", sap_hist_table, _RE_BASE, "minúsculas, números, guion bajo o guion")
+    encuentros_bwt_database = leer("ENCUENTROS_BWT_DATABASE", obligatorio=False)
+    encuentros_bwt_table = leer("ENCUENTROS_BWT_TABLE", "bwt_fact_completo")
+    encuentros_his_database = leer("ENCUENTROS_HIS_DATABASE", "auna_dl_staging_his510")
+    encuentros_tipo_episodio_table = leer("ENCUENTROS_TIPO_EPISODIO_TABLE", "xhisprd_tipo_episodio")
+    encuentros_mecanismo_table = leer("ENCUENTROS_MECANISMO_TABLE", "xhisprd_mecanismo_fact")
+    sap_bill_table = leer("SAP_BILL_TABLE", "0bill_num")
+    for _clave, _valor in (
+        ("ENCUENTROS_BWT_DATABASE", encuentros_bwt_database),
+        ("ENCUENTROS_BWT_TABLE", encuentros_bwt_table),
+        ("ENCUENTROS_HIS_DATABASE", encuentros_his_database),
+        ("ENCUENTROS_TIPO_EPISODIO_TABLE", encuentros_tipo_episodio_table),
+        ("ENCUENTROS_MECANISMO_TABLE", encuentros_mecanismo_table),
+        ("SAP_BILL_TABLE", sap_bill_table),
+    ):
+        validar(_clave, _valor, _RE_BASE, "minúsculas, números, guion bajo o guion")
+    texto_desde = leer("PORTAL_FECHA_DESDE", "2026-08-10")
+    portal_fecha_desde = date(2026, 8, 10)
+    try:
+        portal_fecha_desde = date.fromisoformat(texto_desde)
+    except ValueError:
+        errores.append(f"PORTAL_FECHA_DESDE: debe ser una fecha AAAA-MM-DD (valor: {texto_desde!r})")
+    xlsx_tablas: Tuple[Tuple[str, str, str], ...] = ()
+    if xlsx_landing_bucket:
+        if not sap_hist_database:
+            errores.append("SAP_HIST_DATABASE: es obligatoria con la ingesta de xlsx (base del historial de SAP)")
+        if xlsx_landing_bucket in (raw_bucket, stage_bucket):
+            errores.append("XLSX_LANDING_BUCKET: debe ser distinto de RAW_BUCKET y STAGE_BUCKET")
+        try:
+            xlsx_tablas = cargar_tablas_xlsx(ARCHIVO_TABLAS_XLSX)
+        except ConfigError as exc:
+            errores.append(str(exc))
+
     if errores:
         raise ConfigError("Configuración inválida:\n  - " + "\n  - ".join(errores))
 
@@ -391,4 +552,19 @@ def _construir(e: Mapping[str, str]) -> Settings:
         alert_emails=correos,
         use_lake_formation=use_lake_formation,
         log_retention_days=log_retention_days,
+        xlsx_landing_bucket=xlsx_landing_bucket,
+        xlsx_landing_prefix=xlsx_landing_prefix,
+        xlsx_raw_prefix=xlsx_raw_prefix,
+        xlsx_stage_prefix=xlsx_stage_prefix,
+        xlsx_tablas=xlsx_tablas,
+        xlsx_analytics_prefix=xlsx_analytics_prefix,
+        portal_fecha_desde=portal_fecha_desde,
+        sap_hist_database=sap_hist_database,
+        sap_hist_table=sap_hist_table,
+        encuentros_bwt_database=encuentros_bwt_database,
+        encuentros_bwt_table=encuentros_bwt_table,
+        encuentros_his_database=encuentros_his_database,
+        encuentros_tipo_episodio_table=encuentros_tipo_episodio_table,
+        encuentros_mecanismo_table=encuentros_mecanismo_table,
+        sap_bill_table=sap_bill_table,
     )

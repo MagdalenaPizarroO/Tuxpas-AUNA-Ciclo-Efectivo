@@ -38,6 +38,9 @@
       río abajo (0.9 y 1.7).
 
   Reglas de tiempos, con la lógica de 2.8 y 2.3, calculadas con case_history:
+    - es_asignado   = invoice_cases.assignment_date con valor. Una asignada es un caso que alguna vez salio de "pendiente de
+      asignar" y no lo pierde si vuelve a ese estado (case_history no registra la vuelta). Regla confirmada por el cliente.
+      El 10/12 daba 3,379 casos; el portal mostraba 3,000 (brecha sin explicar).
     - ts_asignado   = primer evento hacia un estado ...PENDING (sin contar PENDING_ASSIGNMENT).
     - ts_inicio     = primer evento hacia un estado ...IN_PROGRESS.
     - ts_completado = último evento hacia un estado final (es_final).
@@ -260,6 +263,7 @@ SELECT
   ts_devolucion,
   fecha_devolucion,
   fecha_asignacion,
+  fecha_asignacion IS NOT NULL AS es_asignado,
   fecha_recepcion_factura,
   origen_fecha_recepcion,
   fecha_carta,

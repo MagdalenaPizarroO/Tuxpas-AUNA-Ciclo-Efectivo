@@ -138,6 +138,8 @@ class AnalyticsStack(Stack):
                 "--source_root": cfg.stage_root,
                 "--analytics_database": cfg.analytics_database,
                 "--analytics_path": cfg.analytics_path,
+                # Primer día de cartas del portal que entra a la capa (el portal pasó a producción el 2026-08-10).
+                "--fecha_desde": cfg.portal_fecha_desde.isoformat(),
                 # --fecha_corte (AAAA-MM-DD) la entrega la Step Function; no tiene valor por defecto.
             },
         )
@@ -172,6 +174,19 @@ class AnalyticsStack(Stack):
         self._etiquetar(
             self.flujo.role, cfg.nombre_rol_flujo, "Rol de ejecución de la Step Function del job analítico de devoluciones"
         )
+
+        # ---------------- Ingesta de xlsx (opcional, solo QA) ----------------
+        self.xlsx = None
+        if cfg.xlsx_activo:
+            from .xlsx_flow import XlsxFlow  # import local: xlsx_flow importa RETENCIONES de este módulo
+
+            self.xlsx = XlsxFlow(self, "IngestaXlsx", settings=cfg, topic=self.topic, stack=self)
+            CfnOutput(self, "ArnFlujoXlsx", value=self.xlsx.flujo.state_machine_arn)
+            CfnOutput(self, "RutaLandingXlsx", value=f"s3://{cfg.xlsx_landing_bucket}/{cfg.xlsx_landing_prefix}/")
+            CfnOutput(self, "RutaRawXlsx", value=f"s3://{cfg.raw_bucket}/{cfg.xlsx_raw_prefix}/")
+            CfnOutput(self, "RutaStageXlsx", value=f"s3://{cfg.stage_bucket}/{cfg.xlsx_stage_prefix}/")
+            CfnOutput(self, "NombreJobXlsx", value=cfg.nombre_job_xlsx)
+            CfnOutput(self, "RutaAnalyticsXlsx", value=cfg.xlsx_analytics_path)
 
         # ---------------- Salidas ----------------
         CfnOutput(self, "NombreJob", value=nombre_job)

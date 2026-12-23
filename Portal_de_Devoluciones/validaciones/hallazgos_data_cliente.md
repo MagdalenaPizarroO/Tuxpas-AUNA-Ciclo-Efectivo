@@ -1,6 +1,6 @@
 # Hallazgos: revisión de la data enviada por el cliente
 
-Versión 2. Incorpora las respuestas del cliente, un cruce con `Tablas_prd` (partición 2026/12/10 run_18, tomada el 10/12 a las 16:56) y los dos archivos del Excel consolidado.
+Versión 3. Incorpora las respuestas del cliente, un cruce con `Tablas_prd` (partición 2026/12/10 run_18, tomada el 10/12 a las 16:56) y los dos archivos del Excel consolidado. Agrega el cuadre del Resumen del Excel contra los informes del cliente (sección 8) y el estado de los cambios en la capa analítica (sección 9).
 
 ## Archivos revisados
 
@@ -19,6 +19,8 @@ Versión 2. Incorpora las respuestas del cliente, un cruce con `Tablas_prd` (par
 4. **Portal y dashboard cuentan casos, no facturas distintas.** Con facturas distintas no salen las cifras del dashboard. Ver sección 1.
 5. **Cartas sin casos.** Las 240 cartas correctas sin casos activos son dos grupos distintos. Dejé el detalle en `cartas_exitosas_sin_casos.csv`. Ver sección 5.
 6. **Excel consolidado.** Cuadra con el CSV de casos. Los periodos semanales no coinciden con los meses del negocio, y las cifras de cartas del Resumen parecen venir del mes anterior. Ver sección 7.
+7. **Cuadre del Resumen contra los informes del cliente.** Con hora de Lima, las facturas validadas, el tipo médico y administrativo, el monto validado y las cartas con error coinciden con `report_case_base` y `report_letter_base`. Los errores del Resumen están en las cartas (se cuentan dos veces los errores y las filas están corridas una columna), en el monto "gestionado" (es el de asignadas) y en el 20 % de agosto. Ver sección 8.
+8. **Capa analítica.** Las facturas con error vigentes dan 18 (19 claves) con la partición del 18/12, y los casos asignados se definen por `assignment_date`. Ver sección 9.
 
 ## 1. Cifras del portal contra los CSV y `Tablas_prd`
 
@@ -67,7 +69,8 @@ Versión 2. Incorpora las respuestas del cliente, un cruce con `Tablas_prd` (par
 - En `Tablas_prd` hay 787 cartas con `process_status = ERROR`. De ellas, 701 están inactivas (`state = false`, `deactivation_reason = DEACTIVATED_BY_USER`) y **86 están activas**. Esas 86 son las que muestra el portal.
 - En el CSV (corte 07/12) había 83 activas con error. Para llegar a las 86: 6 de esas 83 pasaron a `SUCCESS` en `Tablas_prd` (probablemente las corrigió un usuario) y se sumaron 9 cartas nuevas con error activas (83 − 6 + 9 = 86).
 - Una carta con error corregida sale del conteo de dos formas: pasa a `SUCCESS` (6 casos vistos) o se desactiva y queda en `ERROR` (701). Las dos cuentan como no vigentes. Ninguna carta de `Tablas_prd` tiene `replaced_by_letter_id`.
-- **Corrección al modelo.** `fact_carta.es_error` contaba todas las cartas con error (histórico). Agregué `es_error_vigente` (`ERROR` y activa) en `capa_analitica/fact/fact_carta.sql` y la documenté en `DISENO.md`. Falta crear en Power BI la medida `Cartas con error vigentes` (en `DISENO.md`) y usarla en la hoja de resumen. `es_error` queda para el histórico.
+- **Corrección al modelo.** `fact_carta.es_error` contaba todas las cartas con error (histórico). Agregué `es_error_vigente` (`ERROR` y activa) en `capa_analitica/fact/fact_carta.sql` y la documenté en `DISENO.md`. Falta crear en Power BI la medida `Cartas con error vigentes` (en `DISENO.md`) y usarla en la hoja de resumen. `es_error` queda para el histórico. Cambios aplicados también en el job de Glue (sección 9).
+- **Actualización del 18/12.** En la partición del 18/12 ya no hay cartas activas en `ERROR`: las 778 están en `state = false`. Las 86 del 11/12 se corrigieron o desactivaron después.
 - `validacion_fact_carta.sql` y `valores_esperados.py` siguen calculando el histórico (778 con error en la partición 11/19). No los toqué. Si quieren validar también la columna nueva, hay que agregarla ahí.
 - **Nombres confusos.** El Excel tiene una fila "Facturas con error" (454, 1 440, 1 135 y 1 122 por mes) que no es lo mismo que "Cartas con error" (47, 225, 117 y 26). La primera cuenta facturas leídas de las cartas y no validadas (`facturas_validadas = facturas_procesadas − facturas_con_error`). El portal muestra el conteo de cartas con error bajo el nombre "Facturas con errores". Conviene alinear los nombres.
 - Tasas de error históricas por aseguradora: Chubb 49,5 %, Pacífico Seguros y Reaseguros 29,9 % y Pacífico EPS 20,5 %. Sanitas casi no falla (0,1 %). Las 83 activas del CSV se concentran en Mapfre EPS (30) y Pacífico Seguros y Reaseguros (29).
@@ -124,6 +127,56 @@ Releí el Resumen celda por celda. Corrijo mi versión anterior: **noviembre sí
 5. **Flujo administrativo mal etiquetado.** "Total facturas devueltas válidas admin" (463 en agosto) es `facturas_asignadas`, no `facturas_tipo_administrativo` (635). Por eso los porcentajes de admin y médico no suman 100 % (20,32 % + 72,14 % = 92,46 %). La diferencia (172 facturas) son administrativas sin asignar.
 6. **Filas vacías:** "Devoluciones reportadas por negocio" (facturas y soles) y "Facturas asignadas al flujo administrativo" están en blanco en Resumen.
 7. **Errores `#DIV/0!`** en la participación semanal de la hoja Consolidado, porque las semanas no tienen cifras del negocio.
+## 8. Cuadre del Resumen contra `report_case_base` y `report_letter_base`
+
+Comparé el Resumen y el Consolidado del Excel solo con los informes del cliente, antes de cruzar con nuestra data. Los scripts están en `_cuadre_resumen.py` (por mes) y `_cuadre_semanal.py` (por semana), en esta carpeta.
+
+**Hora de Lima.** `arrival_date` de los informes está en UTC. Para que las semanas del Excel coincidan hay que restarle 5 horas. Con ese ajuste, en las 17 semanas de agosto a noviembre las cartas y las facturas validadas difieren en 1 caso en total, y el tipo médico coincide en todas. Sin el ajuste, 13 de las 17 semanas no cuadran.
+
+**Lo que cuadra** (ventanas semanales del Excel, hora de Lima):
+
+| Indicador | Excel (ago / set / oct / nov) | Informes del cliente |
+|---|---|---|
+| Facturas validadas | 2 279 / 4 475 / 3 424 / 4 033 | 2 280 / 4 475 / 3 424 / 4 033 |
+| Tipo médico | 1 644 / 3 172 / 2 368 / 2 854 | exacto |
+| Tipo administrativo | 635 / 1 303 / 1 056 / 1 179 | 636 / 1 303 / 1 056 / 1 179 |
+| Monto validado | 4 677 127 / 10 252 574 / 6 835 933 / 9 118 035 | exacto en set, oct y nov. En ago el informe da 4 679 710 (S/ 2 583 más) |
+| Cartas con error | 47 / 225 / 117 / 26 | exacto, semana por semana |
+| Cartas "procesadas" | 964 / 2 771 / 1 992 / 2 350 | 965 / 2 771 / 1 992 / 2 350 (son todas las cartas recibidas) |
+
+**Lo que no cuadra**
+
+1. **Las cartas con error se cuentan dos veces.** "Cartas procesadas" del Excel es el total de cartas recibidas, con los errores incluidos. Las procesadas sin error son 918 / 2 546 / 1 875 / 2 324. "Total cartas recibidas" del Resumen (1 011 / 2 996 / 2 109 / 2 376) suma los errores otra vez. Las recibidas reales son 965 / 2 771 / 1 992 / 2 350.
+2. **Filas de cartas corridas una columna.** El Resumen pone los valores de agosto en la columna de setiembre, y los de setiembre en octubre y los de octubre en noviembre. Los de noviembre (26 con error, 2 350 procesadas) no aparecen. Esto confirma el punto 2 de la sección 7.
+3. **Asignadas.** El Excel da 463 / 1 009 / 900 / 783 y los informes 464 / 998 / 899 / 762. La diferencia (11 en setiembre y 21 en noviembre) son casos que volvieron a "pendiente de asignar". El informe los muestra como "Sin asignar" y el Excel los cuenta como asignados. Es la regla de `assignment_date` de la sección 2. Además, las asignadas del Excel incluyen casos médicos (5, 7, 1 y 0 por mes), aunque la fila se llama "flujo administrativo".
+4. **Meses del Resumen.** Cada mes agrupa semanas completas, así que noviembre llega hasta el 5/12. Con meses calendario (hora de Lima), la participación del portal cambia así. Solo aplica si las cifras del negocio son por mes calendario.
+
+   | Mes | Validadas calendario | Participación en el Resumen | Con mes calendario | Participación del monto en el Resumen | Con mes calendario |
+   |---|---|---|---|---|---|
+   | Agosto | 2 572 | 47,5 % | 53,6 % | 36,4 % | 41,8 % |
+   | Setiembre | 4 129 | 90,3 % | 83,3 % | 83,2 % | 74,5 % |
+   | Octubre | 3 682 | 77,7 % | 83,6 % | 68,9 % | 76,3 % |
+   | Noviembre | 3 480 | 98,9 % | 85,3 % | 78,4 % | 64,8 % |
+
+5. **"Monto gestionado de devoluciones admin" no es de casos gestionados.** Los 1,24 / 1,50 / 1,27 / 1,40 millones son el monto de los casos asignados. El de los casos completados es 0,86 / 1,19 / 1,16 / 1,26 millones. La fila se llama "gestionado", y la adherencia (casos gestionados / asignadas) sí usa la cifra correcta de casos.
+6. **"% Q Facturas gestionadas vs total de válidas" de agosto.** Dice 20 %, pero 371 / 2 279 es 16 %. Los otros tres meses sí cuadran (18 %, 25 % y 16 %).
+7. **Flujo médico de agosto.** Copia las celdas del administrativo, y el 468 % es el 4,68 millones con formato de porcentaje. Los informes muestran 0 casos médicos completados.
+8. **Casos gestionados (371 / 816 / 839 / 646).** No coincide exacto con ninguna regla. Los informes dan 370 / 808 / 836 / 637 completados, o 371 / 822 / 840 / 638 si se suman los "En curso". Las diferencias son de 1 a 9 casos. No se puede deducir la regla sin la fecha de completado.
+
+**Lo que no se pudo validar con estos archivos**
+- "Facturas con error" (454 / 1 440 / 1 135 / 1 122). Sale de los borradores de factura, que los informes no traen. Se cumple internamente que `facturas_procesadas = facturas_validadas + facturas_con_error`.
+- Las devoluciones del negocio (4 802 / 4 957 / 4 406 / 4 080), porque las aporta el cliente.
+
+## 9. Estado de los cambios en la capa analítica (18/12)
+
+| Tema | Estado |
+|---|---|
+| `fact_carta.es_error_vigente` | En el job de Glue y en el SQL de referencia. En la partición del 18/12 da 0, porque ya no hay cartas activas con error |
+| Facturas con error vigentes | `fact_factura_draft.es_error_vigente` = `solo_error` sin factura en `invoices` y con carta activa. Da 19 claves y 18 facturas, contra 3 988 de la medida actual. De las 3 939 claves en cartas activas, 3 917 ya existen en `invoices` (se recuperaron en un reproceso). Otras 356 claves son de cartas desactivadas |
+| `fact_caso_devolucion.es_asignado` | `fecha_asignacion` con valor. En el 18/12: 3 540 casos, 3 521 activos (2 773 completados, 23 en curso, 515 pendientes y 210 sin asignar, que son los que volvieron a "pendiente de asignar") |
+| Medidas de Power BI | Pendiente crear `Facturas con error vigentes`, `Cartas con error vigentes` y `Casos asignados`, y refrescar el modelo. Las definiciones están en `DISENO.md` |
+| Zona horaria | Pendiente. El job fija Spark en UTC (`pipeline.py`), así que `fecha_devolucion` es la fecha UTC y no la de Lima. Mueve unos cientos de casos entre semanas y meses |
+
 ## Preguntas abiertas para el cliente
 
 1. Las "asignadas" del portal (3 000), ¿excluyen algo (reingresos, duplicados, fuera de fecha)? ¿Pueden compartir la consulta de la tarjeta? Con la regla confirmada salen 3 379 casos.
@@ -132,8 +185,15 @@ Releí el Resumen celda por celda. Corrijo mi versión anterior: **noviembre sí
 4. Las cifras del negocio (4 802, 4 957, 4 406 y 4 080), ¿son por mes calendario o por semana?
 5. De las 125 cartas `SUCCESS` que quedaron en `S3_UPLOAD`, ¿alguna debería haberse procesado?
 6. En el Resumen, ¿las filas "Total cartas recibidas", "Cartas con error" y "Cartas procesadas" apuntan a la columna del mes correcto?
+7. "Cartas procesadas" del Excel incluye las cartas con error, y "Total cartas recibidas" las suma otra vez. ¿Es intencional?
+8. ¿Qué regla usa "Casos gestionados"? Los informes dan 370 / 808 / 836 / 637 completados y el Excel 371 / 816 / 839 / 646.
+9. Las 86 cartas con error activas del 11/12 ya no están activas el 18/12. ¿Hubo una corrección o limpieza masiva?
+10. ¿Las fechas del portal y del Excel están en hora de Lima? Es lo que cuadra con los informes.
 ## Siguientes pasos sugeridos
 
 1. Crear la medida `Cartas con error vigentes` en Power BI y usarla en la hoja de resumen.
 2. Recalcular el Excel con periodos por mes calendario y arreglar las filas desplazadas del Resumen.
-3. Agregar una medida de "Asignadas" al modelo basada en `assignment_date` (hoy `ts_asignado` ya sigue la regla, pero conviene validarla contra el portal).
+3. Crear en Power BI la medida de "Casos asignados" basada en `es_asignado` (que sale de `assignment_date`) y validarla contra el portal.
+4. Crear la medida `Facturas con error vigentes` y ponerla en la tarjeta de errores en lugar de `Facturas con error (únicas)`.
+5. Corregir las filas de cartas del Resumen (columnas corridas y errores contados dos veces), el "monto gestionado" y el 20 % de agosto.
+6. Decidir si el job convierte las fechas a hora de Lima y, después, comparar el Resumen con la data de `Tablas_prd` mes por mes.

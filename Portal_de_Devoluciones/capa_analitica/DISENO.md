@@ -1,10 +1,10 @@
 # Diseño de la capa analítica de Devoluciones
 
-Documento único de diseño para el equipo y el cliente. Cubre el modelo, el diccionario de columnas, el mapeo de los 39 indicadores a tablas y medidas de Power BI, y la guía para implementarlo en Glue (PySpark).
+Documento único de diseño para el equipo y el cliente. Cubre el modelo, el diccionario de columnas, el mapeo de los 39 indicadores a tablas y medidas de Power BI, la guía para implementarlo en Glue (PySpark) y, en la sección 8, las tablas del flujo de xlsx (de qué tablas y campos sale cada una).
 
 Documentos relacionados: `PLAN.md` (plan aprobado), `README.md` (convenciones y estructura), `PENDIENTES.md` (decisiones abiertas), `validacion_indicadores.md` (conciliación de indicadores).
 
-Estado: el SQL de todas las tablas está escrito y validado en Athena. Falta la implementación en Glue y la conexión con Power BI.
+Estado: el SQL de las 15 tablas del portal está escrito y validado en Athena, y el job de Glue que las construye está implementado y desplegado (ver `ciclo_efectivo_devoluciones_cdk`). Además hay 5 tablas que combinan el portal con archivos manuales y SAP para el tablero "4. Devoluciones" (sección 8).
 
 ## 1. Alcance y principios
 
@@ -12,8 +12,9 @@ Estado: el SQL de todas las tablas está escrito y validado en Athena. Falta la 
 - **Modelo:** estrella. 4 tablas de hechos y 11 dimensiones.
 - **Carga:** completa en cada corrida (full refresh), sin históricos. Cada corrida lee toda la data del portal.
 - **Partición:** se lee una sola partición de la raw. Hoy está fija en `2026 / 11 / 19 / run_06`. Todas las lecturas filtran las 4 particiones.
+- **Periodo:** solo entra a la capa lo que cuelga de cartas del portal recibidas desde `PORTAL_FECHA_DESDE` (2026-08-10, día en que el portal pasó a producción y se habilitó el flujo administrativo). Se filtra en el staging del job. Los conteos de este documento (20,230 casos, 19,819 activos, etc.) son de la carga completa, sin ese filtro. Stage conserva todo.
 - **Fecha de corte:** `fecha_corte` = fecha de la partición (`2026-11-19`). Todo cálculo relativo (antigüedad, rangos) usa `fecha_corte`, nunca la fecha de hoy (confirmado por el negocio en 0.14).
-- **Fecha de los filtros:** todos los filtros y ejes de fecha usan la llegada de la carta al portal (`return_letters.created_at`, columna `fecha_devolucion`). Confirmado por el negocio en 0.7, 1.7, 2.3 y 2.7.
+- **Fecha de los filtros:** todos los filtros y ejes de fecha usan la llegada de la carta al portal (`return_letters.created_at` en hora de Perú desde el 23-dic-2026, columna `fecha_devolucion`). Confirmado por el negocio en 0.7, 1.7, 2.3 y 2.7.
 - **Casos desactivados:** `fact_caso_devolucion` incluye todos los casos (20,230). Las medidas filtran `es_activo = true` (19,819).
 - **Privacidad:** no se leen nombres de personas, correos, asuntos ni ARN. De usuarios solo `user_name`.
 - **Fase actual (Athena):** sin permisos para crear tablas ni vistas. Cada tabla es un `.sql` autocontenido con CTEs. Se acepta repetir código. PySpark lo resuelve.
@@ -103,6 +104,7 @@ Tipos: `VARCHAR`, `BOOLEAN`, `DATE`, `TIMESTAMP`, `BIGINT`, `DOUBLE`. Las llaves
 | `fecha_carta` | DATE | Fecha de la carta de la aseguradora (`iafas_letter_date`) |
 | `fecha_apertura`, `fecha_cierre` | DATE | Apertura y cierre de la atención |
 | `fecha_ref_apertura` | DATE | Cierre en HOSP (o apertura si falta); apertura en el resto |
+| `es_asignado` | BOOLEAN | `fecha_asignacion` con valor. Asignada = alguna vez salió de "pendiente de asignar" y no lo pierde si vuelve. Es la fuente de la medida `Casos asignados`. `ts_asignado` no la reemplaza porque `case_history` no registra esa vuelta |
 | `ts_asignado` | TIMESTAMP | Primer paso a un estado Pendiente (desde `case_history`) |
 | `ts_inicio` | TIMESTAMP | Primer paso a un estado En proceso |
 | `ts_completado` | TIMESTAMP | Último paso a un estado final |
@@ -171,7 +173,9 @@ Tipos: `VARCHAR`, `BOOLEAN`, `DATE`, `TIMESTAMP`, `BIGINT`, `DOUBLE`. Las llaves
 | `invoice_number` | VARCHAR | Número de factura leído de la carta. Nulo en 54 claves |
 | `sin_numero_factura` | BOOLEAN | El draft no tiene número de factura |
 | `n_drafts`, `n_error`, `n_ok` | BIGINT | Drafts de la clave, con ERROR y con SUCCESS |
-| `solo_error` | BOOLEAN | Al menos un ERROR y ningún SUCCESS. Es la "factura con error" |
+| `solo_error` | BOOLEAN | Al menos un ERROR y ningún SUCCESS. Es la "factura con error" histórica |
+| `es_carta_activa` | BOOLEAN | La carta de la clave está activa |
+| `es_error_vigente` | BOOLEAN | `solo_error`, sin factura en `invoices` y carta activa: errores aún sin resolver. Excluye las facturas ya recuperadas en un reproceso y las de cartas desactivadas |
 | `existe_en_invoices` | BOOLEAN | El número existe en `invoices` (ya fue recuperada) |
 | `monto` | DOUBLE | `MAX(omni_amount)` por número. Nulo si no existe o no tiene importe |
 | `tiene_importe` | BOOLEAN | La clave tiene importe |
@@ -253,6 +257,8 @@ Mediana de gestión = CALCULATE ( MEDIAN ( fact_caso_devolucion[dias_gestion] ),
 Cartas = COUNTROWS ( fact_carta )
 Cartas con error = CALCULATE ( COUNTROWS ( fact_carta ), fact_carta[es_error] = TRUE () )
 Cartas con error vigentes = CALCULATE ( COUNTROWS ( fact_carta ), fact_carta[es_error_vigente] = TRUE () )
+Facturas con error vigentes = CALCULATE ( COUNTROWS ( fact_factura_draft ), fact_factura_draft[es_error_vigente] = TRUE (), fact_factura_draft[es_primera_aparicion_numero] = TRUE () || fact_factura_draft[sin_numero_factura] = TRUE () )
+Casos asignados = CALCULATE ( COUNTROWS ( fact_caso_devolucion ), fact_caso_devolucion[es_asignado] = TRUE () )
 Facturas con error (únicas) = CALCULATE ( COUNTROWS ( fact_factura_draft ), fact_factura_draft[solo_error] = TRUE (), fact_factura_draft[es_primera_aparicion_numero] = TRUE () )
 Facturas con error sin número = CALCULATE ( COUNTROWS ( fact_factura_draft ), fact_factura_draft[solo_error] = TRUE (), fact_factura_draft[sin_numero_factura] = TRUE () )
 Importe facturas con error = CALCULATE ( SUM ( fact_factura_draft[monto] ), fact_factura_draft[solo_error] = TRUE (), fact_factura_draft[es_primera_aparicion_numero] = TRUE (), fact_factura_draft[existe_en_invoices] = TRUE () )
@@ -472,3 +478,182 @@ La lista completa y su estado están en `PENDIENTES.md`. Resumen de lo que debe 
 - **Infraestructura:** base de datos y rutas S3, parámetro de partición, programación y orquestación, permisos para crear tablas, conexión de Power BI.
 - **Negocio:** definición de "Mixto" (no existe en los datos), reglas del flujo médico (sin estado final), 6,220 casos médicos antiguos en estado administrativo, fecha de "recepción de la devolución", qué cuenta como "total de devoluciones", rangos de antigüedad medidos contra la fecha de corte o la de hoy, definición de factura con error y su importe.
 - **Calidad de datos:** 41 cartas sin aseguradora, 205 claves de drafts sin sede, 1,990 facturas con error sin importe, usuario `bhuaman` sin match, monto repetido cuando una factura tiene varios casos.
+
+## 8. Tablas del flujo de xlsx (portal, archivos manuales y SAP)
+
+Estas 5 tablas (y `fact_encuentros_devo`, ver 8.9) las construye otro job de Glue (`crea_tablas_xlsx-job`, ver `ciclo_efectivo_devoluciones_cdk\README.md`) y se registran en la misma base del Glue Catalog que las 15 tablas del portal, bajo la ruta `{XLSX_ANALYTICS_PREFIX}/{tabla}/` del bucket de analytics. Su objetivo es que el tablero de producción "4. Devoluciones" lea de AWS en lugar de Excel, CSV, Google Sheets y el sandbox `auna-dl-cicloefectivo`. La guía de migración del tablero está en `migracion_tablero_devoluciones.md`.
+
+**Reglas generales**
+
+- **Alcance de los datos:** las tablas del tablero traen solo las columnas fuente que el tablero usa y ningún cálculo; Power BI conserva sus columnas calculadas. `fact_devolucion_fisico_digital` es la excepción: trae la unión y las reglas ya calculadas, como alternativa para una migración posterior.
+- **Filtro del portal:** solo la parte que viene del portal (`fact_devo_digitales` y la pata digital de `fact_devolucion_fisico_digital`) se limita a cartas recibidas desde `PORTAL_FECHA_DESDE` (2026-08-10). Las tablas que vienen de xlsx no se filtran por fecha.
+- **Fechas:** en hora de Perú: los momentos que el portal registra en UTC (`invoice_cases.created_at`, `assignment_date` y `deactivated_at`, `return_letters.created_at`, `case_history.timestamp` e `invoice_drafts.created_at`) se convierten a hora de Perú (`America/Lima`, UTC-5, sin horario de verano) en el staging. Las fechas que salen de ellos (fecha de la carta, del caso, del evento, de asignación y de baja) son fechas de Lima. Las fechas de negocio que el portal guarda sin hora (`invoice_reception_date`, `iafas_letter_date`) o a medianoche (las de OMNI) no se convierten, porque restarles 5 horas las movería al día anterior. Las fechas de los archivos xlsx se usan como vienen (ver `PowerBI\Tablero PRD\Hallazgos_Tablero_PRD.md`, §10.1).
+- **Fecha de corte:** `fecha_corte` es la fecha de ejecución (la arma la Step Function). Solo la usa `fact_devolucion_fisico_digital`; en el tablero las columnas con `TODAY()` siguen en DAX.
+- **Datos de pacientes:** de todo lo que se lee, el único dato personal que llega a las tablas es `datos_paciente` en `fact_envio_auditoria`, porque el tablero lo muestra. No se leen DNI, historia clínica, médicos, usuarios, siniestros ni textos libres que el tablero no usa.
+- **Grano:** una fila por fila de origen (por caso del portal, o por fila de la hoja). La llave `key_encuentro` (`factura` + `-` + `encuentro`) no es única.
+
+### 8.1 Ingesta de los archivos manuales
+
+```
+landing (xlsx) -> raw (Parquet por año/mes/día/corrida UTC) -> stage (día en curso, corrida más nueva) -> job de Glue -> analytics
+```
+
+| Tabla del tablero | Archivo y hoja | Se lee como |
+|---|---|---|
+| `1_Devo_Fisicas` | hoja `FISICO GENERAL` | `1_Devo_Fisicas` en stage |
+| `3_Envio_AMedica` | hoja `BASE GENERAL` | `3_Envio_AMedica` en stage |
+| `5_CI_Devoluciones` | hoja `cartera_interna` | `5_CI_Devoluciones` en stage |
+
+La lista está en `config/xlsx_tables.csv`. La ingesta convierte cada hoja a Parquet sin cambiar los valores; el job de Glue vuelve a tipar las columnas con las mismas reglas del Power Query del tablero.
+
+### 8.2 Resumen: qué alimenta cada tabla
+
+| Tabla | Fuentes | Grano | Equivale a (tablero PRD) |
+|---|---|---|---|
+| `fact_devo_fisicas` | hoja `FISICO GENERAL` | 1 por fila de la hoja con encuentro | `1_Devo_Fisicas` |
+| `fact_devo_digitales` | portal: `invoice_cases`, `invoices`, `return_letters`, `sites`, `insurance_companies`, `reason_types` | 1 por caso activo con carta recibida desde el 10-ago | `2_Devo_Digitales` |
+| `fact_envio_auditoria` | hoja `BASE GENERAL` | 1 por fila de la hoja con tipo de atención | `3_Envio_AMedica` |
+| `fact_cartera_ci` | hoja `cartera_interna`; SAP `zfi_hist_fact` (Glue Catalog) | 1 por fila de la hoja | `5_CI_Devoluciones` y `data_encuentros_ci` |
+| `fact_devolucion_fisico_digital` | las dos primeras más `5_CI` (estado de cartera) y `config/diccionario_motivos.csv` | 1 por caso digital o fila física | `4_BD_FISICO_DIGITAL` |
+| `fact_encuentros_devo` | `fact_devolucion_fisico_digital` (lista de encuentros y facturas); `bwt_fact_completo`, `xhisprd_tipo_episodio` y `xhisprd_mecanismo_fact` (episodios); SAP `zfi_hist_fact` y `0bill_num` | 1 por encuentro y factura | `data_encuentros_devo` (sandbox). Solo se construye si se configuran sus orígenes |
+
+### 8.3 `fact_devo_fisicas`
+
+Fuente: hoja `FISICO GENERAL`. Se descartan las filas sin encuentro (igual que el Power Query de PRD).
+
+| Columna | Origen en la hoja | Regla |
+|---|---|---|
+| `sede` | Sede | Sin espacios en los extremos |
+| `compania` | Compañía | Sin espacios en los extremos |
+| `factura` | Factura | Tal cual |
+| `encuentro` | Encuentro | Texto sin decimales (la hoja lo trae como número) |
+| `importe_con_igv` | Importe (con IGV) | Regla del Power Query de PRD: vacío da vacío; una celda con fecha se convierte en año + mes/100 (parece un error de la hoja, se replica y se reporta); un texto con moneda o coma de miles se limpia |
+| `fecha_recepcion_factura` | Fecha de Recepción de factura | Fecha |
+| `fecha_carta` | Fecha de Carta de la IAFAS / Fecha de Recepcion del Expediente | Fecha |
+| `tipo_devolucion` | Tipo Devolucion | Sin espacios en los extremos |
+| `detalle` | Detalle | Sin espacios en los extremos |
+
+### 8.4 `fact_devo_digitales`
+
+Fuente: portal (stage). Un caso entra si está activo (`invoice_cases.status`) y su carta llegó al portal desde `PORTAL_FECHA_DESDE` (`return_letters.created_at`, como fecha de Lima). Uniones: `invoice_cases.id_invoice` con `invoices.id`, `invoice_cases.id_return_letter` con `return_letters.id`, `invoices.id_site` con `sites.id`, `invoices.id_insurance_company` con `insurance_companies.id` y `invoice_cases.id_reason_type` con `reason_types.id`.
+
+| Columna | Tabla y campo del portal | Regla |
+|---|---|---|
+| `aseguradora` | `insurance_companies.name` | Tal cual |
+| `tipo_devolucion` | `reason_types.description` | Sin tildes en minúscula (Médico pasa a Medico), como el Power Query de PRD |
+| `detalle_de_observacion` | `invoice_cases.reason_text` | Texto libre; vacío pasa a NULL |
+| `fecha_de_recepcion_de_factura` | `invoice_cases.invoice_reception_date`; si viene vacío, `invoices.omni_insurer_reception_date` | `COALESCE` de los dos (regla de PRD) |
+| `fecha_de_carta_de_la_iafas` | `invoice_cases.iafas_letter_date` | Fecha de negocio sin hora: no se convierte |
+| `encuentro` | `invoices.omni_encounter` | Tal cual |
+| `sede` | `invoices.omni_head_quarter` | Sede de la institución |
+| `sociedad` | `sites.name` | Nombre de la sede del portal (así la usa `4_BD` como `Sede`) |
+| `factura` | `invoices.invoice_number_normalized` | Tal cual |
+| `estado_sap_actual` | `invoices.omni_last_invoice_status` | Tal cual |
+| `importe_con_igv` | `invoices.omni_amount` | Número |
+| `tipo_episodio` | `invoices.omni_attention_type` | CEX pasa a CONSULTAS EXTERNAS, URG a EMERGENCIA y HOSP a HOSPITALIZACION. En PRD sale de `data_encuentros_devo` |
+
+### 8.5 `fact_envio_auditoria`
+
+Fuente: hoja `BASE GENERAL`. Se descartan las filas sin tipo de atención (igual que el Power Query de PRD). Fechas: fecha real de Excel o texto día/mes/año; lo que no es fecha ("#N/A", un correo) queda NULL.
+
+| Columna | Origen en la hoja | Regla |
+|---|---|---|
+| `tipo_atencion` | TIPO ATENCIÓN | Sin espacios en los extremos |
+| `tipo_factura` | TIPO FACTURA | Ídem |
+| `sede` | SEDE | Ídem |
+| `compania` | COMPAÑIA | Ídem |
+| `garante_homologado` | GARANTE HOMOLOGADO | Ídem |
+| `n_factura` | N° FACTURA | Tal cual |
+| `fecha_de_atencion` | FECHA DE ATENCIÓN | Fecha |
+| `datos_paciente` | DATOS PACIENTE | **Dato personal.** Lo muestran dos tablas de la página 2 del tablero |
+| `encuentro` | ENCUENTRO | Texto sin decimales |
+| `importe_con_igv` | IMPORTE (CON IGV) | Número, valor completo (el CSV de PRD lo trae redondeado a 2 decimales) |
+| `fecha_envio_auditoria` | FECHA ENVÍO AUDITORIA | Fecha |
+| `fecha_de_rpta_de_auditoria` | FECHA DE RPTA DE AUDITORIA | Texto `AAAA-MM-DD` si es una fecha; si no, NULL. En la hoja casi siempre es un correo o está vacía |
+| `validacion_del_archivo` | VALIDACIÓN DEL ARCHIVO | Sin espacios en los extremos |
+| `fecha_resolucion` | FECHA RESOLUCIÓN | Fecha |
+| `estado_respuesta` | ESTADO RESPUESTA | Sin espacios en los extremos |
+
+### 8.6 `fact_cartera_ci`
+
+Fuentes: hoja `cartera_interna` y el historial de estados de SAP `zfi_hist_fact`. La tabla de SAP se lee del Glue Catalog con los parámetros `--sap_database` (QA: `auna-dl-qas-sap_bw-raw-db`; PRD: `auna-dl-prd-sap_bw-stage-db`) y `--sap_table`, y solo sus columnas `sociedad`, `referencia`, `sd_a_estado`, `fecha_sistema` y `hora_sistema`.
+
+| Columna | Origen | Regla |
+|---|---|---|
+| `sociedad`, `sede`, `institucion`, `referencia`, `encuentro` | Hoja: Sociedad, Sede, Institución, Referencia, Encuentro | Texto sin espacios en los extremos |
+| `nombre_cliente`, `garante`, `garante_homologado`, `tipo_encuentro`, `mecanismo`, `responsable`, `red_auna` | Hoja: Nombre Cliente, Garante, Garante Homologado, Tipo Encuentro, Mecanismo, Responsable, Red - Auna | Ídem. `nombre_cliente` es la aseguradora o empresa, no una persona |
+| `fecha_data` | Hoja: Fecha Data | Fecha |
+| `monto_total` | Hoja: Monto Total | Número |
+| `estado_abono`, `estado_actual_cartera`, `estado_actual_responsable` | Hoja: Estado Abono, Estado_Actual_Cartera, Estado_Actual_Responsable | Texto sin espacios en los extremos |
+| `est_recibido`, `est_devuelto` | SAP: `sd_a_estado` | Último estado que contiene RECIBIDO y último que contiene DEVUELTO (si contiene los dos, gana DEVUELTO), por sociedad y referencia; el último se elige por `fecha_sistema` y `hora_sistema` |
+| `fecha_recibido`, `fecha_devuelto` | SAP: `fecha_sistema` y `hora_sistema` | Fecha y hora de esos últimos registros; si la hora no es válida, solo la fecha |
+
+El cruce con SAP es por `sociedad` + `referencia` de la hoja y reproduce la consulta de Athena que arma `data_encuentros_ci` en el sandbox. Se comparó fila por fila con el tablero de producción (118,891 filas): sin diferencias. No lleva nombre del paciente, DNI, usuarios, ejecutivos de trama, siniestro ni el texto libre del motivo de rechazo.
+
+### 8.7 `fact_devolucion_fisico_digital`
+
+Une dos patas con las mismas columnas y calcula sobre la unión las reglas de las columnas de `4_BD_FISICO_DIGITAL`. Es la alternativa a que Power BI haga la unión; hoy el tablero no la usa.
+
+| Columna | Pata digital (portal) | Pata física (hoja `FISICO GENERAL`) |
+|---|---|---|
+| `key_encuentro` | `factura` + `-` + `encuentro` | Ídem con las columnas de la hoja |
+| `encuentro`, `factura` | `invoices.omni_encounter`, `invoices.invoice_number_normalized` | Encuentro, Factura |
+| `tipo_registro` | `Digital` | `Fisico` |
+| `sede` | `sites.name` | Sede |
+| `sede_inst` | `invoices.omni_head_quarter` | Sede |
+| `importe_con_igv` | `invoices.omni_amount` | Importe (con IGV), con la regla de 8.3 |
+| `garante` | `insurance_companies.name` | Compañía |
+| `fecha_devo_iafa` | `invoice_cases.iafas_letter_date` | Fecha de Carta de la IAFAS / Fecha de Recepcion del Expediente |
+| `fecha_recibido_iafa` | `COALESCE(invoice_cases.invoice_reception_date, invoices.omni_insurer_reception_date)` | Fecha de Recepción de factura |
+| `tipo_encuentro` | `invoices.omni_attention_type` traducido | NULL (en PRD sale de `data_encuentros_devo`) |
+| `tipo_devolucion` | `reason_types.description` sin tildes | Tipo Devolucion |
+| `estado_sap` | `invoices.omni_last_invoice_status` | NULL (en PRD sale de `data_encuentros_devo`) |
+| `observacion_detalle` | `invoice_cases.reason_text` | Detalle |
+| `id_caso` | `invoice_cases.id` | NULL |
+| `fecha_devolucion` | `return_letters.created_at` como fecha | NULL |
+
+Columnas calculadas sobre la unión:
+
+| Columna | Regla |
+|---|---|
+| `garante_hom` | Busca el nombre del garante dentro del texto (Mapfre, La Positiva, Rimac, Pacífico, Semefa, Sanitas); si no, `Otros`. En las digitales busca "pacífico" con tilde y en las físicas sin tilde (igual que PRD) |
+| `garante_ok` | Igual, sin tildes, y además agrupa en `La Protectora` (Sedapal, Sima, Petroperú, MEF y similares) |
+| `estado_enc` | Dentro de cada `tipo_registro` y `key_encuentro`: `UNICO` si aparece una vez; `ULTIMA DEVOLUCION` si su `fecha_devo_iafa` es la más reciente; si no, `DUPLICADO` |
+| `estado_cartera` | `estado_actual_cartera` de `fact_cartera_ci` (hoja `cartera_interna`) para esa clave, si es único |
+| `estatus_expediente` | `Pendiente` si la clave tiene `estado_actual_responsable` en la cartera; si no, `Resuelto` |
+| `observacion_normalizada` | `observacion_detalle` en mayúsculas, sin saltos de línea ni tildes |
+| `motivo_homologado` | Regla de menor prioridad de `config/diccionario_motivos.csv` cuya palabra clave aparece en `observacion_normalizada`; texto vacío da `SIN OBSERVACION` y sin coincidencia `POR VALIDAR` |
+| `fecha_corte` | Fecha de ejecución |
+
+### 8.8 Diferencias con el tablero de producción que se conservan a propósito
+
+Las que afectan lo que ve el tablero están documentadas con ejemplos en `migracion_tablero_devoluciones.md` (pendientes con el cliente y "Detalle del pendiente 5"). Las reglas que parecen errores y se replican están en `PowerBI\Tablero PRD\Hallazgos_Tablero_PRD.md`, §10.3.
+
+### 8.9 `fact_encuentros_devo`
+
+Reemplaza a `data_encuentros_devo`, la tabla que el tablero PRD lee del sandbox (Athena, base `auna-dl-cicloefectivo`). En el sandbox se crea con un `CREATE TABLE AS` sobre una lista de encuentros y facturas (`listado_encuentros_devo`, un CSV armado a mano a partir de `4_BD_FISICO_DIGITAL`). Aquí la lista sale de `fact_devolucion_fisico_digital` (pares únicos de `encuentro` y `factura`; se descartan los encuentros vacíos) y los orígenes se leen del Glue Catalog. Solo se construye si el job recibe `--encuentros_bwt_database`; sin ese parámetro se omite.
+
+| Origen | Tabla (catálogo y base) | Columnas que se leen |
+|---|---|---|
+| Episodios | `bwt_fact_completo` (`ENCUENTROS_BWT_DATABASE`; en PRD: `auna-dl-prd-analytics-cubofoundation`) | `epis_pk`, `epis_apertura_fech`, `fecha_alta_medica`, `tipo_episodio_pk`, `mecan_fact_pk` |
+| Tipo de episodio | `xhisprd_tipo_episodio` (base `ENCUENTROS_HIS_DATABASE`, en el sandbox `auna_dl_staging_his510`) | `tipo_episodio_pk`, `tipo_episodio_desc` |
+| Mecanismo de facturación | `xhisprd_mecanismo_fact` (misma base) | `mecan_fact_pk`, `mecan_fact_desc` |
+| Estado SAP | `zfi_hist_fact` (base `SAP_HIST_DATABASE`) | `referencia`, `sd_a_estado`, `fecha_sistema`, `hora_sistema` |
+| Importe neto | `0bill_num` (base `SAP_HIST_DATABASE`, tabla `SAP_BILL_TABLE`) | `ref_doc_no`, `netvalinv` |
+
+| Columna | Origen | Regla |
+|---|---|---|
+| `encuentro` | `fact_devolucion_fisico_digital.encuentro` | Texto sin decimales |
+| `nro_factura` | `fact_devolucion_fisico_digital.factura` | Tal cual |
+| `key_factura_encuentro` | | `nro_factura` + `-` + `encuentro` |
+| `fecha_apertura` | `bwt_fact_completo.epis_apertura_fech` | Mínimo por encuentro (`epis_pk`) |
+| `fecha_alta` | `bwt_fact_completo.fecha_alta_medica` | Máximo por encuentro |
+| `tipo_episodio_desc` | `xhisprd_tipo_episodio.tipo_episodio_desc` | Cruce por `tipo_episodio_pk`; el mayor texto si el encuentro tiene varios |
+| `mecan_fact_desc` | `xhisprd_mecanismo_fact.mecan_fact_desc` | Cruce por `mecan_fact_pk`; el mayor texto si el encuentro tiene varios |
+| `estado_sap` | `zfi_hist_fact.sd_a_estado` | Último registro de la factura (`referencia`) por fecha y hora de sistema, **de cualquier estado** y sin separar por sociedad. Un empate se resuelve por orden alfabético del estado (el sandbox elige uno al azar) |
+| `fecha_hora_sistema` | `zfi_hist_fact.fecha_sistema` y `hora_sistema` | Fecha y hora de ese último registro (la hora se completa con ceros a la izquierda hasta 6 dígitos); una fecha inválida queda vacía |
+| `importe_neto_factura` | `0bill_num.netvalinv` | Mayor valor por `ref_doc_no` |
+
+Diferencias con el sandbox: no hay filas repetidas por par encuentro y factura (el CSV podía repetirlos con valores iguales) y el empate del último estado SAP es determinista. Las tablas de SAP, `bwt_fact_completo` y los catálogos se leen solo para los encuentros y facturas de la lista. Este estado SAP se arma distinto al de `fact_cartera_ci` (último RECIBIDO y último DEVUELTO por sociedad y referencia), igual que en el sandbox.
+
+En el tablero, `data_encuentros_devo` alimenta `Fecha_Data`, `Tipo_episodio` y `Estado_SAP` de las tablas de devoluciones, `Fecha_Data_Cierre` y `Fecha_Dev_SAP` de `3_Envio_AMedica` y `Tipo_mencanismo` de `4_BD_FISICO_DIGITAL` (segmentador "Tipo de Mecanismo" de la página 3).

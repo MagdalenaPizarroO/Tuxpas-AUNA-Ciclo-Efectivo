@@ -115,6 +115,9 @@ def fact_caso_devolucion(stg: Dict[str, DataFrame], fecha_corte: date) -> DataFr
         "ts_devolucion",
         "fecha_devolucion",
         "fecha_asignacion",
+        # Asignada = alguna vez salio de "pendiente de asignar". assignment_date no se borra si el caso vuelve a ese estado
+        # (case_history no registra esa vuelta), por eso es la fuente y no ts_asignado.
+        F.col("fecha_asignacion").isNotNull().alias("es_asignado"),
         "fecha_recepcion_factura",
         "origen_fecha_recepcion",
         "fecha_carta",
@@ -229,6 +232,7 @@ def fact_carta(stg: Dict[str, DataFrame]) -> DataFrame:
         "process_status",
         "process_error",
         F.coalesce(F.col("process_status") == "ERROR", F.lit(False)).alias("es_error"),
+        F.coalesce((F.col("process_status") == "ERROR") & F.col("es_activa"), F.lit(False)).alias("es_error_vigente"),
         F.coalesce(F.col("process_status") == "SUCCESS", F.lit(False)).alias("es_exitosa"),
         F.when(F.col("process_status") == "ERROR", F.coalesce(F.col("process_error"), F.lit("(sin tipo de error)"))).alias("tipo_error"),
         n_casos.alias("n_casos"),
@@ -258,13 +262,14 @@ def fact_factura_draft(stg: Dict[str, DataFrame]) -> DataFrame:
         F.max("monto").alias("monto"),
         F.max(F.when(F.col("id_site") == "", None).otherwise(F.col("id_site"))).alias("id_site_invoice"),
     ).withColumn("existe", F.lit(True))
-    cartas = stg["return_letters"].select("id_carta", "ts_carta")
+    cartas = stg["return_letters"].select("id_carta", "ts_carta", F.col("es_activa").alias("es_carta_activa"))
 
     detalle = (
         claves.join(por_numero, "invoice_number", "left")
         .join(cartas, "id_carta", "left")
         .withColumn("solo_error", (F.col("n_error") > 0) & (F.col("n_ok") == 0))
         .withColumn("existe_en_invoices", F.coalesce(F.col("existe"), F.lit(False)))
+        .withColumn("es_carta_activa", F.coalesce(F.col("es_carta_activa"), F.lit(False)))
     )
     orden = Window.partitionBy("invoice_number", "solo_error").orderBy(F.col("ts_primer_draft").asc_nulls_last(), F.col("id_carta").asc())
     return detalle.select(
@@ -276,6 +281,10 @@ def fact_factura_draft(stg: Dict[str, DataFrame]) -> DataFrame:
         F.col("n_error").cast("long").alias("n_error"),
         F.col("n_ok").cast("long").alias("n_ok"),
         "solo_error",
+        "es_carta_activa",
+        # Error vigente: sigue sin resolver. Excluye las que ya existen en invoices (se recuperaron en un reproceso y tienen
+        # caso) y las de cartas que un usuario desactivo.
+        (F.col("solo_error") & ~F.col("existe_en_invoices") & F.col("es_carta_activa")).alias("es_error_vigente"),
         "existe_en_invoices",
         "monto",
         F.col("monto").isNotNull().alias("tiene_importe"),

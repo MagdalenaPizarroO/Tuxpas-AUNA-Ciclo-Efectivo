@@ -121,7 +121,9 @@ def test_rango_importe(tablas):
 
 def test_rangos_de_antiguedad_al_corte(tablas):
     f = tablas["fact_caso_devolucion"]
-    assert distribucion(f, "rango_antiguedad_carta", activo()) == {"<= 30 días": 3868, "> 30 días": 15951}
+    # Con la fecha de la carta en hora de Perú (antes UTC: 3,868 y 15,951). 36 cartas creadas entre las 19:00 y las
+    # 23:59 de Lima caían en el día siguiente en UTC y por eso quedaban dentro de los 30 días.
+    assert distribucion(f, "rango_antiguedad_carta", activo()) == {"<= 30 días": 3832, "> 30 días": 15987}
     assert distribucion(f, "rango_antiguedad_apertura", activo()) == {"(sin fecha)": 37, "<= 180 días": 11828, "> 180 días": 7954}
 
 
@@ -149,6 +151,13 @@ def test_asignaciones_por_caso(tablas):
     f = tablas["fact_caso_devolucion"]
     assert distribucion(f, "n_asignaciones") == {0: 17194, 1: 2998, 2: 38}
     assert contar(f, F.col("es_reasignado")) == 38
+
+
+def test_casos_asignados_segun_assignment_date(tablas):
+    f = tablas["fact_caso_devolucion"]
+    assert contar(f, F.col("es_asignado")) == 3036
+    assert contar(f, F.col("es_asignado") & activo()) == 3017
+    assert contar(f, F.col("es_asignado") != F.col("fecha_asignacion").isNotNull()) == 0
 
 
 def test_sede_omni_por_caso(tablas):
@@ -187,6 +196,8 @@ def test_cartas(tablas):
     assert contar(c) == 9228
     assert contar(c, F.col("es_activa")) == 8510
     assert contar(c, F.col("es_error")) == 778
+    assert contar(c, F.col("es_error_vigente")) == 88  # ERROR y carta activa; es lo que muestra el portal
+    assert contar(c, F.col("es_error_vigente") & ~F.col("es_activa")) == 0
     assert contar(c, F.col("es_exitosa")) == 8450
     assert contar(c, F.col("es_exitosa") & F.col("tiene_casos")) == 8325
     assert contar(c, ~F.col("tiene_casos")) == 903
@@ -213,6 +224,11 @@ def test_facturas_con_error(tablas):
     assert contar(d, error & F.col("existe_en_invoices")) == 5075
     assert contar(d, error & F.col("tiene_importe")) == 5061
     assert suma(d, "monto", error) == pytest.approx(13269134.69, abs=0.05)
+    # Vigente = solo_error, sin factura en invoices y carta activa.
+    vigente = F.col("es_error_vigente")
+    assert contar(d, vigente) == 118
+    assert contar(d, vigente & F.col("sin_numero_factura")) == 22
+    assert contar(d, vigente & (~error | F.col("existe_en_invoices") | ~F.col("es_carta_activa"))) == 0
     assert contar(d, unica) == 6535
     assert contar(d, unica & F.col("existe_en_invoices")) == 4807
     assert suma(d, "monto", unica & F.col("existe_en_invoices")) == pytest.approx(12656014.33, abs=0.05)

@@ -17,3 +17,11 @@ def fecha_corte_desde_texto(texto: str) -> date:
         return date(*(int(g) for g in coincidencia.groups()))
     except ValueError as exc:
         raise ValueError(f"Fecha de corte inválida: {texto!r} ({exc})") from exc
+
+
+def fecha_desde_de_texto(texto: str) -> date:
+    """Lee la fecha desde la que se incluyen casos del portal (AAAA-MM-DD)."""
+    try:
+        return fecha_corte_desde_texto(texto)
+    except ValueError as exc:
+        raise ValueError(str(exc).replace("Fecha de corte", "Fecha desde")) from exc

@@ -36,6 +36,7 @@ def test_job_de_glue(settings):
                     "--source_root": "s3://bucket-stage-qa/structured-data/portal",
                     "--analytics_database": "auna-dl-qa-analytics-portaldev",
                     "--analytics_path": "s3://bucket-analytics-qa/structured-data/portal-devoluciones",
+                    "--fecha_desde": "2026-08-10",  # el portal pasó a producción ese día
                 }
             ),
         },
