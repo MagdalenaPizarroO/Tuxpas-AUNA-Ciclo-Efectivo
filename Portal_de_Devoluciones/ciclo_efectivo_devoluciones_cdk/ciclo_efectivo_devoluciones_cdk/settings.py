@@ -215,6 +215,44 @@ class Settings:
     def nombre_grupo_logs_flujo_xlsx(self) -> str:
         return f"/aws/vendedlogs/states/{self.nombre('xlsx_ingest-sfn')}"
 
+    # Ingesta automática: un archivo que llega a landing dispara su procesamiento; con las tres tablas del día en
+    # stage se ejecuta el job. El estado del día se lleva en DynamoDB.
+    @property
+    def nombre_tabla_control_xlsx(self) -> str:
+        return self.nombre("xlsx_control-ddb")
+
+    @property
+    def nombre_lambda_xlsx_control(self) -> str:
+        return self.nombre("xlsx_control-fn")
+
+    @property
+    def nombre_rol_lambda_xlsx_control(self) -> str:
+        return self.nombre("xlsx_control-fn-role")
+
+    @property
+    def nombre_flujo_xlsx_archivo(self) -> str:
+        return self.nombre("xlsx_archivo-sfn")
+
+    @property
+    def nombre_rol_flujo_xlsx_archivo(self) -> str:
+        return self.nombre("xlsx_archivo-sfn-role")
+
+    @property
+    def nombre_grupo_logs_flujo_xlsx_archivo(self) -> str:
+        return f"/aws/vendedlogs/states/{self.nombre('xlsx_archivo-sfn')}"
+
+    @property
+    def nombre_regla_xlsx_llegada(self) -> str:
+        return self.nombre("xlsx_llegada-rule")
+
+    @property
+    def nombre_rol_eventos_xlsx(self) -> str:
+        return self.nombre("xlsx_llegada-event-role")
+
+    @property
+    def nombre_regla_xlsx_aviso_base(self) -> str:
+        return self.nombre("xlsx_aviso-sch")
+
     @property
     def nombre_job_xlsx(self) -> str:
         return self.nombre("crea_tablas_xlsx-job")

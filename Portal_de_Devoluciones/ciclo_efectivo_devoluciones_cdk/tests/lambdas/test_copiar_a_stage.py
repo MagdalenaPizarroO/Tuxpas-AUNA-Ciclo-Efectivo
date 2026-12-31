@@ -235,3 +235,27 @@ def test_prefijos():
     assert handler.prefijo_origen("", "/{tabla}/{p0}/{p1}/{p2}/{p3}", "t", ("2026", "11", "27", "run_01")) == "t/2026/11/27/run_01/"
     assert handler.prefijo_destino("a/b/", "t") == "a/b/t/"
     assert handler.prefijo_destino("", "t") == "t/"
+
+
+def test_con_tables_copia_solo_esas_y_no_toca_las_demas(monkeypatch):
+    for clave, valor in {
+        "RAW_BUCKET": RAW, "RAW_PREFIX": PREFIJO, "RAW_PATH_TEMPLATE": PLANTILLA,
+        "STAGE_BUCKET": STAGE, "STAGE_PREFIX": PREFIJO, "SOURCE_REQUIRED_TABLES": "invoices,invoice_cases",
+    }.items():
+        monkeypatch.setenv(clave, valor)
+    # invoice_cases no tiene datos en esta partición: con tables=[invoices] no importa
+    s3 = S3Falso(
+        raw_de(("invoices", "2026/11/27/run_18", "part-0.parquet", "nuevo")),
+        stage={f"{PREFIJO}/invoice_cases/part-0.parquet": "de antes", f"{PREFIJO}/invoices/part-0.parquet": "viejo"},
+    )
+    r = handler.handler({**EVENTO, "tables": ["invoices"]}, None, s3=s3)
+    assert r["total_copied"] == 1
+    assert s3.buckets[STAGE] == {f"{PREFIJO}/invoices/part-0.parquet": "nuevo", f"{PREFIJO}/invoice_cases/part-0.parquet": "de antes"}
+
+
+def test_tables_que_no_estan_configuradas_falla():
+    with pytest.raises(CopiaFallida, match="no configuradas"):
+        handler.solo_algunas(["invoices"], ["otra"])
+    assert handler.solo_algunas(["a", "b"], None) == ["a", "b"]
+    assert handler.solo_algunas(["a", "b"], "b") == ["b"]
+

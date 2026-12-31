@@ -54,7 +54,7 @@ def entorno_prd(entorno_xlsx):
 
 def test_se_despliega_tambien_en_prd(entorno_prd):
     t = plantilla(cargar(entorno=entorno_prd))
-    t.resource_count_is("AWS::Lambda::Function", 5)
+    t.resource_count_is("AWS::Lambda::Function", 6)  # 2 del portal, 3 de xlsx y el de control de la ingesta automática
     t.resource_count_is("AWS::Glue::Job", 2)
     job = next(v for v in t.find_resources("AWS::Glue::Job").values() if v["Properties"]["Name"].endswith("crea_tablas_xlsx-job"))
     args = job["Properties"]["DefaultArguments"]
@@ -89,7 +89,7 @@ def test_prefijos_por_defecto_y_tablas(entorno_xlsx):
     assert (s.xlsx_landing_prefix, s.xlsx_raw_prefix, s.xlsx_stage_prefix) == (ruta, ruta, ruta)
     assert s.xlsx_tablas == (
         ("1_Devo_Fisicas", "FISICO GENERAL", "xlsx"),
-        ("3_Envio_AMedica", "BASE GENERAL", "xlsx"),
+        ("3_Envio_AMedica", "", "csv"),  # el cliente sube BASE_GENERAL.csv (un csv no tiene hoja)
         ("5_CI_Devoluciones", "cartera_interna", "xlsx"),
     )
 
@@ -121,8 +121,8 @@ def test_formato_por_defecto_y_csv_sin_hoja(tmp_path):
 
 def test_recursos_de_la_ingesta(entorno_xlsx):
     t = plantilla(cargar(entorno=entorno_xlsx))
-    t.resource_count_is("AWS::Lambda::Function", 5)
-    t.resource_count_is("AWS::StepFunctions::StateMachine", 2)
+    t.resource_count_is("AWS::Lambda::Function", 6)
+    t.resource_count_is("AWS::StepFunctions::StateMachine", 3)  # portal, xlsx manual y xlsx por archivo
     t.resource_count_is("AWS::Glue::Job", 2)
     t.has_resource_properties(
         "AWS::Lambda::Function",
@@ -219,7 +219,7 @@ def test_flujo_carga_resuelve_y_copia_en_orden(entorno_xlsx):
         assert e[paso]["Catch"][0]["Next"] == "NotificarErrorXlsx"
     assert e["TablasXlsx"]["Result"] == [
         {"table": "1_Devo_Fisicas", "sheet": "FISICO GENERAL", "format": "xlsx"},
-        {"table": "3_Envio_AMedica", "sheet": "BASE GENERAL", "format": "xlsx"},
+        {"table": "3_Envio_AMedica", "sheet": "", "format": "csv"},
         {"table": "5_CI_Devoluciones", "sheet": "cartera_interna", "format": "xlsx"},
     ]
 
@@ -338,4 +338,77 @@ def test_nombre_invalido_en_los_origenes_de_encuentros(entorno_xlsx, variable):
     entorno_xlsx[variable] = "nombre con espacios; drop"
     with pytest.raises(ConfigError, match=variable):
         cargar(entorno=entorno_xlsx)
+
+
+# ---------------------------------------------------------------- ingesta automática
+def _recurso(t, tipo, nombre_clave, sufijo):
+    return next(v for v in t.find_resources(tipo).values() if json.dumps(v["Properties"].get(nombre_clave, "")).find(sufijo) >= 0)
+
+
+def _estados_archivo(t) -> dict:
+    sm = _recurso(t, "AWS::StepFunctions::StateMachine", "StateMachineName", "xlsx_archivo-sfn")
+    crudo = "".join(x if isinstance(x, str) else "X" for x in sm["Properties"]["DefinitionString"]["Fn::Join"][1])
+    return json.loads(crudo)
+
+
+def test_ingesta_automatica_recursos(entorno_xlsx):
+    t = plantilla(cargar(entorno=entorno_xlsx))
+    t.resource_count_is("AWS::DynamoDB::Table", 1)
+    t.has_resource_properties(
+        "AWS::DynamoDB::Table",
+        {"TableName": "auna-dlaqa-portaldev-xlsx_control-ddb", "BillingMode": "PAY_PER_REQUEST",
+         "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}]},
+    )
+    t.has_resource_properties("AWS::Lambda::Function", {"FunctionName": "auna-dlaqa-portaldev-xlsx_control-fn"})
+    t.has_resource_properties("AWS::StepFunctions::StateMachine", {"StateMachineName": "auna-dlaqa-portaldev-xlsx_archivo-sfn"})
+
+
+def test_regla_de_llegada_filtra_carpetas_y_extensiones(entorno_xlsx):
+    t = plantilla(cargar(entorno=entorno_xlsx))
+    regla = _recurso(t, "AWS::Events::Rule", "Name", "xlsx_llegada-rule")["Properties"]
+    patron = regla["EventPattern"]
+    assert patron["source"] == ["aws.s3"] and patron["detail-type"] == ["Object Created"]
+    assert patron["detail"]["bucket"]["name"] == ["bucket-landing-qa"]
+    ruta = "structured-data/files/CicloEfectivoPE/devoluciones"
+    claves = [c["wildcard"] for c in patron["detail"]["object"]["key"]]
+    assert f"{ruta}/1_Devo_Fisicas/*.xlsx" in claves and f"{ruta}/3_Envio_AMedica/*.csv" in claves
+    assert f"{ruta}/3_Envio_AMedica/*.xlsx" not in claves  # 3_Envio_AMedica se carga desde csv
+    assert regla["State"] == "ENABLED"
+
+
+def test_aviso_segun_config_aviso_xlsx(entorno_xlsx):
+    t = plantilla(cargar(entorno=entorno_xlsx))
+    regla = _recurso(t, "AWS::Events::Rule", "Name", "xlsx_aviso-sch")["Properties"]
+    assert regla["Name"] == "auna-dlaqa-portaldev-xlsx_aviso-sch-m15-h16"
+    assert regla["ScheduleExpression"] == "cron(15 16 * * ? *)"  # 11:15 en Lima
+    assert json.loads(regla["Targets"][0]["Input"]) == {"accion": "aviso"}
+
+
+def test_flujo_por_archivo_en_orden(entorno_xlsx):
+    d = _estados_archivo(plantilla(cargar(entorno=entorno_xlsx)))
+    e = d["States"]
+    assert d["StartAt"] == "RegistrarLlegada"
+    assert e["RegistrarLlegada"]["Next"] == "ArchivoValido"
+    assert e["CargarArchivoARaw"]["Next"] == "CopiarTablaAStage"
+    assert e["CopiarTablaAStage"]["Next"] == "RegistrarEnStage"
+    assert e["CopiarTablaAStage"]["Parameters"]["tables.$"] == "States.Array($.llegada.table)"
+    assert e["RegistrarEnStage"]["Next"] == "LanzarJob"
+    assert e["LanzarJob"]["Choices"][0]["Next"] == "EjecutarJob" and e["LanzarJob"]["Default"] == "EsperandoOtrosArchivos"
+    assert e["EjecutarJob"]["Next"] == "RegistrarFinJob"
+    assert e["EjecutarJob"]["Parameters"]["Arguments"] == {"--fecha_corte.$": "$.control.fecha_corte"}
+    assert e["EjecutarJob"]["Retry"][0]["ErrorEquals"] == ["Glue.ConcurrentRunsExceededException"]
+    assert e["RelanzarJob"]["Choices"][0]["Next"] == "EjecutarJob"
+    for paso in ("RegistrarLlegada", "CargarArchivoARaw", "CopiarTablaAStage", "RegistrarEnStage"):
+        assert e[paso]["Catch"][0]["Next"] == "RegistrarErrorArchivo"
+    assert e["EjecutarJob"]["Catch"][0]["Next"] == "RegistrarErrorJob"
+    assert e["RegistrarErrorArchivo"]["Next"] == "NotificarErrorArchivo"
+
+
+def test_permisos_del_lambda_de_control(entorno_xlsx):
+    t = plantilla(cargar(entorno=entorno_xlsx))
+    rol = _recurso(t, "AWS::IAM::Role", "RoleName", "xlsx_control-fn-role")
+    texto = json.dumps(t.find_resources("AWS::IAM::Policy"))
+    assert "dynamodb:GetItem" in texto and "dynamodb:PutItem" in texto
+    assert "dynamodb:DeleteItem" not in texto and "dynamodb:Scan" not in texto
+    assert rol["Properties"]["AssumeRolePolicyDocument"]["Statement"][0]["Principal"] == {"Service": "lambda.amazonaws.com"}
 

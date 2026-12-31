@@ -28,15 +28,19 @@ lambdas/copiar_a_stage/
   handler.py                            Lambda que copia raw a stage (overwrite, sin particiones)
 lambdas/xlsx_a_raw/
   handler.py                            Lambda que convierte xlsx o csv de landing a Parquet en raw
+lambdas/xlsx_control/
+  handler.py                            Lambda de control de la ingesta automática (DynamoDB y aviso)
 config/
   programmer.csv                        programación diaria de la Step Function del portal
   xlsx_tables.csv                       tablas de xlsx o csv que se ingieren (tabla, hoja, formato)
+  aviso_xlsx.csv                        horario del aviso de archivos faltantes (cron en UTC, por ambiente)
   diccionario_motivos.csv               reglas para homologar los motivos de devolución (se sube como asset)
 ciclo_efectivo_devoluciones_cdk/
   settings.py                           lectura y validación del .env
   analytics_stack.py                    recursos del stack
   schedule.py                           lectura de config/programmer.csv y reglas de EventBridge
-  xlsx_flow.py                          flujo de ingesta de xlsx: Lambdas, Step Function y job de Glue
+  xlsx_flow.py                          flujo de ingesta de xlsx: Lambdas, Step Function manual y job de Glue
+  xlsx_auto.py                          ingesta automática: regla de llegada, Step Function por archivo, DynamoDB y aviso
 glue_jobs/analytics/
   job_analytics.py                      script del job del portal (argumentos y orquestación)
   lib/devoluciones_analytics/           lógica de negocio (se sube como --extra-py-files)
@@ -117,11 +121,53 @@ landing (xlsx)  ->  raw (Parquet por año/mes/día/corrida UTC)  ->  stage (día
 
 Los dos jobs registran sus tablas en **la misma base** del Glue Catalog (`ANALYTICS_DATABASE`), para conectarse a una sola base desde Athena y Power BI. Por defecto los prefijos de xlsx son `structured-data/files/CicloEfectivoPE/devoluciones`; cada uno hereda del anterior si se deja vacío.
 
-Las tablas que se ingieren están en `config/xlsx_tables.csv`: `TABLE`, `SHEET` y `FORMAT` (`xlsx` por defecto, o `csv`). Un xlsx necesita su hoja; un csv no la usa.
+Las tablas que se ingieren están en `config/xlsx_tables.csv`: `TABLE`, `SHEET` y `FORMAT` (`xlsx` por defecto, o `csv`). Un xlsx necesita su hoja; un csv no la usa. Hoy `1_Devo_Fisicas` y `5_CI_Devoluciones` se cargan desde xlsx y `3_Envio_AMedica` desde csv (`BASE_GENERAL.csv`): el archivo se deja en `{XLSX_LANDING_PREFIX}/3_Envio_AMedica/` y se toma el `.csv` más reciente (los `.xlsx` de esa carpeta se ignoran). Para volver a xlsx basta cambiar la fila a `3_Envio_AMedica;BASE GENERAL;xlsx` y desplegar: el job tipa igual las columnas desde los dos formatos (números con coma de miles, fechas día/mes/año con barra o guion).
 
 Un csv se lee así: UTF-8 con o sin BOM (si no es UTF-8, cp1252), separador detectado en la primera línea (`;` `,` tabulador o `|`), primera fila como encabezados, filas vacías omitidas y todas las columnas como texto, para conservar los ceros a la izquierda. Hoy las 3 tablas son xlsx; el soporte de csv queda disponible, sin tablas que lo usen. **Todas las tablas de la lista son obligatorias:** si falta el archivo de una en landing, la Step Function falla y no ejecuta el job. Para agregar una tabla se agrega una fila a ese archivo. El diccionario de 54 reglas de motivos está en `config/diccionario_motivos.csv`. Estos CSV no se versionan por la regla `*.csv` del `.gitignore`: agregarlos con `git add -f`.
 
 Recursos: 3 Lambdas (`xlsx_to_raw`, `xlsx_resolve`, `xlsx_copy_stage`), el job de Glue `crea_tablas_xlsx-job` (mismo rol `GLUE_ROLE_NAME` y misma librería `devoluciones_analytics` que el job del portal) y la Step Function `xlsx_ingest-sfn`, que carga las tablas en paralelo, copia a stage, ejecuta el job y avisa por SNS si falla. Se ejecuta a demanda (entrada `{}`); todavía no tiene programación.
+
+### Ingesta automática (al llegar cada archivo)
+
+Cuando el usuario sube un archivo a landing, el flujo se ejecuta solo. No hay que iniciar nada a mano.
+
+```
+archivo en landing/{tabla}/  --(EventBridge: Object Created)-->  xlsx_archivo-sfn (una ejecución por archivo)
+   1. registra la tabla como RECIBIDO en DynamoDB
+   2. convierte ese archivo a raw y lo copia a stage (solo esa tabla)
+   3. marca la tabla EN_STAGE
+   4. si las 3 tablas del día están en stage: ejecuta crea_tablas_xlsx-job (una sola vez)
+```
+
+| Recurso | Nombre | Qué hace |
+|---|---|---|
+| Regla de EventBridge | `auna-dla{ENV}-{PROJECT}-xlsx_llegada-rule` | Escucha "Object Created" en `XLSX_LANDING_BUCKET`, solo en `{XLSX_LANDING_PREFIX}/{tabla}/*.{extensión}` de cada tabla de `config/xlsx_tables.csv` (`.xlsx` o `.csv`, en minúsculas o mayúsculas) |
+| Step Function | `auna-dla{ENV}-{PROJECT}-xlsx_archivo-sfn` | Procesa un archivo. Reutiliza los Lambdas `xlsx_to_raw` y `xlsx_copy_stage` (este último copia solo la tabla del archivo) |
+| Tabla DynamoDB | `auna-dla{ENV}-{PROJECT}-xlsx_control-ddb` | Estado del día. Pago por uso. Se conserva si se borra el stack en `prd` |
+| Lambda | `auna-dla{ENV}-{PROJECT}-xlsx_control-fn` | Lee y escribe el estado en DynamoDB, decide si lanzar el job y hace el aviso diario |
+| Reglas de EventBridge | `auna-dla{ENV}-{PROJECT}-xlsx_aviso-sch-*` | Aviso por SNS de las tablas que faltan, según `config/aviso_xlsx.csv` |
+
+**Estado en DynamoDB.** Cuatro filas, que se sobrescriben cada día (no se guarda historial: queda en las ejecuciones de la Step Function). El día es el de Perú.
+
+| `pk` | Atributos |
+|---|---|
+| `1_Devo_Fisicas`, `3_Envio_AMedica`, `5_CI_Devoluciones` | `fecha`, `estado` (`RECIBIDO`, `EN_STAGE` o `ERROR`), `archivo`, `tamano`, `hora_llegada`, `hora_stage`, `particion_raw`, `ejecucion`, `error` |
+| `CONTROL` | `fecha`, `estado_glue` (`EN_CURSO`, `OK` o `ERROR`), `hora_inicio`, `hora_fin`, `ejecucion_glue`, `pendiente`, `ultima_ejecucion` (fecha, estado, horas y ejecución de la última corrida), `error`, `version` |
+
+**Reglas.**
+- El job se ejecuta cuando las tres tablas tienen `fecha` = hoy y `estado` = `EN_STAGE`. Una tabla de un día anterior no cuenta.
+- Solo una ejecución lanza el job: la reserva en `CONTROL` es una escritura condicional (atributo `version`).
+- Si llega un archivo mientras el job corre, queda `pendiente` y el job se vuelve a ejecutar al terminar, con lo que haya en stage. Si llega después de que terminó, se vuelve a ejecutar.
+- Una reserva de más de `GLUE_TIMEOUT_MIN` + 30 minutos se da por abandonada (por ejemplo, si se canceló la ejecución).
+- Si el flujo manual está usando el job, la ejecución espera y reintenta (el job admite una corrida a la vez).
+- Si un archivo falla, su tabla queda en `ERROR` con el detalle y llega el aviso de SNS. Basta con volver a subir el archivo.
+- Los archivos que no corresponden a una tabla (otra carpeta, otra extensión, subcarpetas o temporales de Excel `~$`) se ignoran. Igual que el flujo manual, se carga el archivo más reciente de la carpeta.
+
+**Aviso de archivos faltantes.** `config/aviso_xlsx.csv` tiene el mismo formato que `config/programmer.csv` (cron en UTC, `ENV` y `STATUS` `a` o `i`). Hoy corre a las 16:15 UTC, que son las 11:15 en Lima. Si a esa hora falta alguna tabla del día en stage, publica en el topic SNS qué tabla falta y por qué (no llegó, llegó y se está procesando, o falló). Para cambiar la hora se edita el archivo y se despliega.
+
+**Requisito del bucket de landing.** Debe tener activado "Send notifications to Amazon EventBridge for all events in this bucket" (S3 → bucket → Properties → Amazon EventBridge). El stack no lo activa, porque el bucket no es suyo.
+
+El flujo manual (`xlsx_ingest-sfn`, entrada `{}`) se mantiene para reprocesos: convierte las tres tablas y ejecuta el job sin usar DynamoDB.
 
 ### Tablas
 

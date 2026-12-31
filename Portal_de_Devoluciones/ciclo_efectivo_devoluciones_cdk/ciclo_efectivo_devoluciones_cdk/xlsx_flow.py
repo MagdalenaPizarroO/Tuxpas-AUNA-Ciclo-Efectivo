@@ -9,7 +9,10 @@ Recursos (solo se crean con XLSX_LANDING_BUCKET):
     base del Glue Catalog que el job del portal, bajo la ruta de los xlsx (XLSX_ANALYTICS_PREFIX). Usa el rol de Glue
     existente (GLUE_ROLE_NAME) y la misma librería del job del portal.
   - Step Function: carga las tablas en paralelo, elige la partición del día con la corrida más nueva, copia a stage
-    (overwrite, sin particiones), ejecuta el job de Glue y avisa por el topic SNS si algo falla.
+    (overwrite, sin particiones), ejecuta el job de Glue y avisa por el topic SNS si algo falla. Es el flujo manual
+    (entrada {}), para reprocesos.
+  - Ingesta automática (xlsx_auto): cada archivo que llega a landing dispara su propio procesamiento y, con las tres
+    tablas del día en stage, el job. El estado del día se lleva en DynamoDB.
 Las tablas y sus hojas salen de config/xlsx_tables.csv. Los buckets y la landing ya existen: este stack no los crea.
 """
 
@@ -66,6 +69,10 @@ class XlsxFlow(Construct):
         self.copiador = self._lambda_copiador()
         self.job = self._job_glue()
         self.flujo = self._flujo(topic)
+        # Ingesta automática: cada archivo que llega a landing se procesa solo (ver xlsx_auto).
+        from .xlsx_auto import XlsxAuto
+
+        self.automatica = XlsxAuto(self, "Automatica", flujo=self, topic=topic)
         for recurso, nombre, descripcion in (
             (self.cargador, cfg.nombre_lambda_xlsx, "Lambda que convierte los xlsx de landing a Parquet en raw"),
             (self.cargador.role, cfg.nombre_rol_lambda_xlsx, "Rol del Lambda que convierte los xlsx de landing a Parquet en raw"),
@@ -80,6 +87,10 @@ class XlsxFlow(Construct):
             _etiquetar(recurso, nombre, descripcion)
 
     # ------------------------------------------------------------------ utilidades
+    @staticmethod
+    def _etiquetar_recurso(recurso: Construct, nombre: str, descripcion: str) -> None:
+        _etiquetar(recurso, nombre, descripcion)
+
     def _arn_bucket(self, bucket: str) -> str:
         return f"arn:{self._stack.partition}:s3:::{bucket}"
 

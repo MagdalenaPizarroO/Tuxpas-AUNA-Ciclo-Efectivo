@@ -1,8 +1,9 @@
 """Staging de las tablas que vienen de los xlsx cargados a mano (stage: una carpeta Parquet por tabla).
 
 El Lambda de ingesta convierte cada hoja a Parquet sin cambiar los valores; si una columna mezcla tipos
-(por ejemplo números y fechas), la deja como texto. Aquí se vuelven a tipar con las mismas reglas que usa el
-tablero PRD en su Power Query y en sus columnas calculadas.
+(por ejemplo números y fechas), la deja como texto. Un csv no trae tipos: todas sus columnas llegan como texto.
+Aquí se vuelven a tipar con las mismas reglas que usa el tablero PRD en su Power Query y en sus columnas
+calculadas, de modo que el resultado es el mismo si la tabla se cargó desde xlsx o desde csv.
 
 De pacientes solo se lee datos_paciente de 3_Envio_AMedica (lo muestra el tablero). No se leen DNI ni usuarios.
 """
@@ -13,6 +14,7 @@ from typing import Dict
 
 from pyspark.sql import Column, DataFrame
 from pyspark.sql import functions as F
+from pyspark.sql.types import NumericType
 
 from .staging import dt, nulo_si_vacio, s
 
@@ -55,24 +57,49 @@ def importe_fisicas(columna: str) -> Column:
     t = F.trim(s(columna))
     como_fecha = t.rlike(_RE_FECHA_COMO_TEXTO)
     marca = t.cast("timestamp")
-    sin_moneda = F.regexp_replace(t, r"^S/\.?\s*", "")
-    sin_miles = F.when(
-        sin_moneda.rlike(r"^\d{1,3}(,\d{3})+(\.\d+)?$"), F.regexp_replace(sin_moneda, ",", "")
-    ).otherwise(sin_moneda)
     return (
         F.when(t.isNull() | (t == F.lit("")), F.lit(None).cast("double"))
         .when(como_fecha, F.year(marca) + F.month(marca) / F.lit(100.0))
-        .otherwise(sin_miles.cast("double"))
+        .otherwise(numero_de_texto(t))
     )
 
 
-def fecha_flexible(columna: str) -> Column:
-    """Fecha de una celda que puede ser fecha real o texto dd/MM/yyyy (cultura es-PE del Power Query del PRD).
+def numero_de_texto(t: Column) -> Column:
+    """Número escrito como texto: sin moneda ("S/"), con punto decimal y coma de miles opcional ("10,001.88").
 
-    Un valor que no es fecha (por ejemplo "#N/A" o un correo) queda en NULL.
+    Es la cultura en-US que usa el Power Query del PRD para el importe de BASE_GENERAL.csv. Un texto que no es
+    número queda en NULL.
+    """
+    sin_moneda = F.regexp_replace(F.trim(t), r"^S/\.?\s*", "")
+    sin_miles = F.when(
+        sin_moneda.rlike(r"^-?\d{1,3}(,\d{3})+(\.\d+)?$"), F.regexp_replace(sin_moneda, ",", "")
+    ).otherwise(sin_moneda)
+    return sin_miles.cast("double")
+
+
+def numero(df: DataFrame, columna: str) -> Column:
+    """Número de una columna que viene como número (xlsx) o como texto (csv, o xlsx con tipos mezclados).
+
+    Un número no se pasa por texto: Spark escribiría los valores grandes en notación científica.
+    """
+    if isinstance(df.schema[columna].dataType, NumericType):
+        return F.col(columna).cast("double")
+    return numero_de_texto(F.col(columna).cast("string"))
+
+
+def fecha_flexible(columna: str) -> Column:
+    """Fecha de una celda que puede ser fecha real o texto día/mes/año (cultura es-PE del Power Query del PRD).
+
+    El texto puede venir con barra o con guion ("5/10/2024", "05-09-2025"; así llega del csv). El año debe tener
+    4 dígitos: un valor como "22/05/20216" queda en NULL. Un valor que no es fecha ("#N/A", un correo) queda en NULL.
     """
     t = F.trim(F.col(columna).cast("string"))
-    return F.coalesce(t.cast("timestamp").cast("date"), F.to_date(t, "d/M/yyyy"))
+    dia_mes_anio = F.regexp_replace(t, "-", "/")
+    texto_valido = dia_mes_anio.rlike(r"^\d{1,2}/\d{1,2}/\d{4}$")
+    return F.coalesce(
+        t.cast("timestamp").cast("date"),
+        F.when(texto_valido, F.to_date(dia_mes_anio, "d/M/yyyy")),
+    )
 
 
 def stg_devo_fisicas(df: DataFrame) -> DataFrame:
@@ -135,7 +162,7 @@ def stg_envio(df: DataFrame) -> DataFrame:
             s("n_factura").alias("n_factura"),
             texto("datos_paciente").alias("datos_paciente"),
             encuentro_texto("encuentro").alias("encuentro"),
-            F.col("importe_con_igv").cast("double").alias("importe_con_igv"),
+            numero(df, "importe_con_igv").alias("importe_con_igv"),
             fecha_flexible("fecha_de_rpta_de_auditoria").alias("fecha_rpta_auditoria"),
             s("dias_de_resolucion").cast("double").cast("int").alias("dias_de_resolucion"),
         ]

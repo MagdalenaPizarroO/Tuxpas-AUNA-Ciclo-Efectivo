@@ -11,6 +11,8 @@ Orden de trabajo, pensado para no dejar stage a medias:
 
 Variables de entorno: RAW_BUCKET, RAW_PREFIX, RAW_PATH_TEMPLATE, STAGE_BUCKET, STAGE_PREFIX,
 SOURCE_REQUIRED_TABLES (separadas por comas) y COPY_WORKERS (opcional, hilos de copia; por defecto 8).
+Opcional en la entrada: `tables` (lista) para copiar solo algunas de SOURCE_REQUIRED_TABLES; las demás no se tocan.
+La usa la ingesta automática de los archivos manuales, que copia una tabla a la vez cuando llega su archivo.
 """
 from __future__ import annotations
 
@@ -173,12 +175,25 @@ def _tablas(texto: str) -> List[str]:
     return tablas
 
 
+def solo_algunas(tablas: List[str], pedidas) -> List[str]:
+    """Las tablas de `pedidas` (si viene), que deben estar entre las configuradas."""
+    if pedidas in (None, "", []):
+        return tablas
+    if isinstance(pedidas, str):
+        pedidas = [p for p in pedidas.split(",")]
+    pedidas = [str(p).strip() for p in pedidas if str(p).strip()]
+    fuera = [p for p in pedidas if p not in tablas]
+    if fuera or not pedidas:
+        raise CopiaFallida(f"Tablas no configuradas en SOURCE_REQUIRED_TABLES: {fuera or pedidas}")
+    return pedidas
+
+
 def handler(evento, contexto=None, s3=None) -> dict:
     if s3 is None:
         import boto3  # disponible en el runtime de Lambda
 
         s3 = boto3.client("s3")
-    tablas = _tablas(os.environ["SOURCE_REQUIRED_TABLES"])
+    tablas = solo_algunas(_tablas(os.environ["SOURCE_REQUIRED_TABLES"]), (evento or {}).get("tables"))
     return copiar(
         s3,
         os.environ["RAW_BUCKET"],

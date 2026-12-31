@@ -501,10 +501,10 @@ landing (xlsx) -> raw (Parquet por año/mes/día/corrida UTC) -> stage (día en 
 | Tabla del tablero | Archivo y hoja | Se lee como |
 |---|---|---|
 | `1_Devo_Fisicas` | hoja `FISICO GENERAL` | `1_Devo_Fisicas` en stage |
-| `3_Envio_AMedica` | hoja `BASE GENERAL` | `3_Envio_AMedica` en stage |
+| `3_Envio_AMedica` | `BASE_GENERAL.csv` (desde el 23-dic-2026; antes la hoja `BASE GENERAL` del xlsx) | `3_Envio_AMedica` en stage |
 | `5_CI_Devoluciones` | hoja `cartera_interna` | `5_CI_Devoluciones` en stage |
 
-La lista está en `config/xlsx_tables.csv`. La ingesta convierte cada hoja a Parquet sin cambiar los valores; el job de Glue vuelve a tipar las columnas con las mismas reglas del Power Query del tablero.
+La ingesta es automática: cada archivo que llega a landing se convierte a raw y a stage, y el job de Glue se ejecuta cuando las tres tablas del día están en stage (estado en DynamoDB; ver `ciclo_efectivo_devoluciones_cdk\README.md`, "Ingesta automática"). A las 11:15 de Lima se avisa por SNS si falta alguna. La lista está en `config/xlsx_tables.csv` (tabla, hoja y formato: `xlsx` o `csv`). La ingesta convierte cada archivo a Parquet sin cambiar los valores (un csv llega todo como texto); el job de Glue vuelve a tipar las columnas con las mismas reglas del Power Query del tablero, de modo que el resultado es el mismo desde xlsx o desde csv.
 
 ### 8.2 Resumen: qué alimenta cada tabla
 
@@ -554,7 +554,7 @@ Fuente: portal (stage). Un caso entra si está activo (`invoice_cases.status`) y
 
 ### 8.5 `fact_envio_auditoria`
 
-Fuente: hoja `BASE GENERAL`. Se descartan las filas sin tipo de atención (igual que el Power Query de PRD). Fechas: fecha real de Excel o texto día/mes/año; lo que no es fecha ("#N/A", un correo) queda NULL.
+Fuente: `BASE_GENERAL.csv` (o la hoja `BASE GENERAL` del xlsx; el job acepta los dos). Se descartan las filas sin tipo de atención (igual que el Power Query de PRD). Fechas: fecha real de Excel o texto día/mes/año con barra o guion (`5/10/2024`, `05-09-2025`); un año que no tiene 4 dígitos o lo que no es fecha ("#N/A", un correo) queda NULL.
 
 | Columna | Origen en la hoja | Regla |
 |---|---|---|
@@ -567,7 +567,7 @@ Fuente: hoja `BASE GENERAL`. Se descartan las filas sin tipo de atención (igual
 | `fecha_de_atencion` | FECHA DE ATENCIÓN | Fecha |
 | `datos_paciente` | DATOS PACIENTE | **Dato personal.** Lo muestran dos tablas de la página 2 del tablero |
 | `encuentro` | ENCUENTRO | Texto sin decimales |
-| `importe_con_igv` | IMPORTE (CON IGV) | Número, valor completo (el CSV de PRD lo trae redondeado a 2 decimales) |
+| `importe_con_igv` | IMPORTE (CON IGV) | Número. Desde el csv viene como texto con coma de miles (`10,001.88`, cultura en-US como el Power Query de PRD) y redondeado a 2 decimales; desde el xlsx, con el valor completo |
 | `fecha_envio_auditoria` | FECHA ENVÍO AUDITORIA | Fecha |
 | `fecha_de_rpta_de_auditoria` | FECHA DE RPTA DE AUDITORIA | Texto `AAAA-MM-DD` si es una fecha; si no, NULL. En la hoja casi siempre es un correo o está vacía |
 | `validacion_del_archivo` | VALIDACIÓN DEL ARCHIVO | Sin espacios en los extremos |
